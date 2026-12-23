@@ -1,5 +1,7 @@
 """Phase 0 handles file selection only. M1 will connect WAV ingestion here."""
 
+from pathlib import Path
+
 from pipeline import Settings
 
 DEFAULTS = (Settings(room="bedroom"), Settings(room="cathedral"))
@@ -13,7 +15,10 @@ def reset(index):
 
 
 def select_source(path):
-    return path, "", PENDING if path else READY, None, None
+    # Give the comparison player its own media URL. Concurrent range requests
+    # to the upload URL can interrupt the input waveform on repeated uploads.
+    preview = Path(path).read_bytes() if path else None
+    return preview, "", PENDING if path else READY, None, None
 
 
 def unavailable(path):
