@@ -1,0 +1,16 @@
+[tool.ruff]
+target-version = "py311"
+line-length = 96
+extend-exclude = [".tools"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers -m 'not model and not slow and not integration'"
+markers = [
+ "model: requires prepared weights",
+ "slow: expensive local runs",
+ "integration: real cross-module checks",
+]
