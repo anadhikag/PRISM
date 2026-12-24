@@ -1,1 +1,3 @@
-# Member 1 • add pinned content dependencies here after Phase 0.
+faster-whisper==1.2.1
+ctranslate2==4.6.3
+psutil==7.2.2
