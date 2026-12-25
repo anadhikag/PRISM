@@ -1,34 +1,36 @@
 # Member 3 handoff • acoustics
 
-**Status: the room classifier is trained and validated on VCTK speech from MS-SNSD, a substitute
-for LibriSpeech dev-clean, which was unreachable. It is not the Day 5 evaluation.**
+**Status: the room classifier is trained and validated on LibriSpeech dev-clean with ESC-50 stand-in
+noise. The Day 5 test speakers are untouched.**
 
-## Trained model
-
-Current numbers, split, confusion matrices and model hash are in [room_results.md](room_results.md).
-Reproduce after checking out MS-SNSD and ESC-50:
+## Install and run
 
 ```sh
-python -m prism.acoustics.prepare_snsd MS-SNSD snsd_data
-python -m prism.acoustics.prepare_noise ESC-50 noise
+python -m pip install -r prism/acoustics/requirements.txt
+python -m prism.acoustics.fetch --librispeech            # SHA-256 checked
+python -m prism.acoustics.prepare_noise ESC-50 noise     # ESC-50 checkout
 python -m prism.acoustics.fetch --noise-dir noise
-python -m prism.acoustics.train --data snsd_data/speech --clips-per-speaker 60
-python -m prism.acoustics.evaluate --data snsd_data/speech
+python -m prism.acoustics.train
+python -m prism.acoustics.evaluate
+python -m prism.acoustics.smoke CONSENTED_CLIP.wav
+python -m pytest -q tests/acoustics tests/e2e_audio
 ```
+
+Python 3.11, scikit-learn 1.9.1, joblib 1.6.0. Results, split, confusion matrices and model SHA-256
+are in [room_results.md](room_results.md). Manifest and noise hashes are written under
+.cache/acoustics.
 
 ## Test counts (Linux, Python 3.11.15)
 
-See the latest CI run. Classifier unit tests train on synthetic bursts and check mechanics only.
-Windows was not tested.
+76 passed (whole repository). Classifier unit tests use synthetic bursts. Windows was not tested.
 
 ## Open items
 
 | Item | Needs |
 |---|---|
-| Retrain on LibriSpeech dev-clean as planned | Access to OpenSLR |
-| Traffic and forest rendering | Works with ESC-50 stand-ins. Replace with team recordings |
+| Traffic and forest noise | ESC-50 stand-ins in use. Replace with team recordings |
 | Measured RIR check | One OpenSLR 28 impulse response |
-| Smoke run on a consented team clip | The team (a public VCTK validation clip was used so far) |
+| Smoke run on a consented team clip | The team |
 | Day 5 held-out scoring | Frozen model, plus M1 and M2 modules |
 
 ## Choices where the spec was silent
