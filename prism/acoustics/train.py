@@ -32,8 +32,8 @@ FIELDS = (
 )
 
 
-def select(data: Path) -> list[dict]:
-    """24/8/8 speakers by numeric ID, up to five 3-8 s clips each by sorted ID."""
+def select(data: Path, clips: int = CLIPS_PER_SPEAKER) -> list[dict]:
+    """24/8/8 speakers by numeric ID, up to `clips` 3-8 s clips each by sorted ID."""
     speakers = sorted(
         (p for p in data.iterdir() if p.is_dir() and p.name.isdigit()),
         key=lambda p: int(p.name),
@@ -44,24 +44,44 @@ def select(data: Path) -> list[dict]:
     for split, count in SPEAKERS.items():
         for _ in range(count):
             folder, chosen = next(ordered), 0
-            for path in sorted(folder.rglob("*.flac"), key=lambda p: p.stem):
+            audio = (p for p in folder.rglob("*") if p.suffix in (".flac", ".wav"))
+            for path in sorted(audio, key=lambda p: p.stem):
                 if CLIP_S[0] <= sf.info(path).duration <= CLIP_S[1]:
                     takes.append(dict(path=path, speaker=folder.name, split=split))
                     chosen += 1
-                    if chosen == CLIPS_PER_SPEAKER:
+                    if chosen == clips:
                         break
             if not chosen:
                 raise ValueError(f"Speaker {folder.name} has no 3-8 s clip")
     return takes
 
 
-def plan(takes: list[dict], data: Path, noise_hashes: dict | None) -> list[dict]:
+def background_noise(folder: Path) -> dict[str, list[tuple[str, str]]]:
+    """<folder>/{train,val,test}/*.wav as (path, sha256): unlabelled noise for robustness."""
+    found = {}
+    for split in SPEAKERS:
+        files = sorted((folder / split).glob("*.wav"))
+        if not files:
+            raise ValueError(f"No background recordings in {folder / split}")
+        found[split] = [(str(p.resolve()), assets.sha256(p)) for p in files]
+    return found
+
+
+def plan(
+    takes: list[dict], data: Path, noise_hashes: dict | None, background: dict | None = None
+) -> list[dict]:
     """Four rooms per take. Noise condition and SNR are shared by all four."""
     rows, index = [], dict.fromkeys(SPEAKERS, 0)
     for take in takes:
         split, i = take["split"], index[take["split"]]
         index[split] += 1
         condition = CONDITIONS[i % len(CONDITIONS)] if noise_hashes else "none"
+        noise_id, digest = f"{split}/{condition}", ""
+        if background:  # one take in three stays clean
+            condition = "none" if i % 3 == 0 else "background"
+            noise_id, digest = background[split][i % len(background[split])]
+        elif condition != "none":
+            digest = noise_hashes[noise_id]
         take_rng = np.random.default_rng(SEED_BASE[split] + i)
         snr = float(take_rng.uniform(*config.SNR_RANGE))
         for j, room in enumerate(model.LABELS):
@@ -79,8 +99,8 @@ def plan(takes: list[dict], data: Path, noise_hashes: dict | None) -> list[dict]
                     if room == "dry"
                     else round(rir.DECAY_S[room] * rng.uniform(0.85, 1.15), 4),
                     late_gain="" if room == "dry" else round(rng.uniform(0.3, 0.6), 4),
-                    noise_id=f"{split}/{condition}" if noisy else "none",
-                    noise_sha256=noise_hashes[f"{split}/{condition}"] if noisy else "",
+                    noise_id=noise_id if noisy else "none",
+                    noise_sha256=digest if noisy else "",
                     snr_db=round(snr, 2) if noisy else "",
                 )
             )
@@ -106,7 +126,10 @@ def render_row(row: dict, data: Path, root: Path) -> np.ndarray:
     )
     y = mix.convolve(x, h)[: x.size]
     if row["noise_id"] != "none":
-        track, _ = assets.load_noise(*row["noise_id"].split("/"), root)
+        if Path(row["noise_id"]).is_absolute():
+            track = assets.read_audio(Path(row["noise_id"]))
+        else:
+            track, _ = assets.load_noise(*row["noise_id"].split("/"), root)
         noise = mix.segment(track, y.size, row["rir_seed"])
         y = mix.add_noise(y, noise, row["snr_db"], y.size)
     return mix.limit(y)
@@ -119,7 +142,15 @@ def macro_f1(truth: list[str], guess: list[str]) -> float:
     return float(f1_score(truth, guess, labels=labels, average="macro", zero_division=0))
 
 
-def train(data: Path, root: Path, *, use_noise: bool = True, real_rir: Path | None = None):
+def train(
+    data: Path,
+    root: Path,
+    *,
+    use_noise: bool = True,
+    real_rir: Path | None = None,
+    clips_per_speaker: int = CLIPS_PER_SPEAKER,
+    background: Path | None = None,
+):
     """Fit, save, reload and validate. Returns the model card."""
     import joblib
     import sklearn
@@ -127,13 +158,14 @@ def train(data: Path, root: Path, *, use_noise: bool = True, real_rir: Path | No
     from sklearn.metrics import confusion_matrix
 
     noise_hashes = None
-    if use_noise:
+    if use_noise and background is None:
         noise_hashes = {
             f"{s}/{n}": assets.load_noise(s, n, root)[1]
             for s in assets.SPLITS
             for n in assets.SCENES
         }
-    rows = plan(select(data), data, noise_hashes)
+    extra = background_noise(background) if background else None
+    rows = plan(select(data, clips_per_speaker), data, noise_hashes, extra)
 
     x, y = [], []
     for row in rows:
@@ -152,11 +184,12 @@ def train(data: Path, root: Path, *, use_noise: bool = True, real_rir: Path | No
     joblib.dump(forest, weights)
     reloaded = joblib.load(weights)
 
-    truth, guess, clips = [], [], []
+    truth, guess, clips, noisy = [], [], [], []
     for row in rows:
         if row["split"] == "val":
             clip = render_row(row, data, root)
             clips.append((row, clip))
+            noisy.append(row["noise_id"] != "none")
             truth.append(model.LABELS[row["room"]])
             guess.append(model.predict_room(reloaded, clip))
     labels = list(model.LABELS.values())
@@ -167,7 +200,9 @@ def train(data: Path, root: Path, *, use_noise: bool = True, real_rir: Path | No
         sha256=assets.sha256(weights),
         feature_version=features.VERSION,
         sklearn=sklearn.__version__,
-        noise_in_training=use_noise,
+        noise_in_training=use_noise or background is not None,
+        data=data.name,
+        clips_per_speaker=clips_per_speaker,
         train_windows=len(y),
         val_clips=len(truth),
         val_macro_f1=macro_f1(truth, guess),
@@ -175,6 +210,12 @@ def train(data: Path, root: Path, *, use_noise: bool = True, real_rir: Path | No
         labels=labels,
         val_confusion=confusion_matrix(truth, guess, labels=labels).tolist(),
     )
+    for name, wanted in (("clean", False), ("noisy", True)):
+        pick = [i for i, flag in enumerate(noisy) if flag is wanted]
+        if pick:
+            meta[f"val_macro_f1_{name}"] = macro_f1(
+                [truth[i] for i in pick], [guess[i] for i in pick]
+            )
     if real_rir is not None:
         meta["real_rir"] = probe_real_rir(reloaded, clips, data, real_rir)
 
@@ -213,8 +254,19 @@ def main():
     parser.add_argument(
         "--no-noise", action="store_true", help="train without noise and record that limitation"
     )
+    parser.add_argument("--clips-per-speaker", type=int, default=CLIPS_PER_SPEAKER)
+    parser.add_argument(
+        "--background", type=Path, help="unlabelled noise in {train,val,test}/*.wav"
+    )
     args = parser.parse_args()
-    meta = train(args.data, assets.cache(), use_noise=not args.no_noise, real_rir=args.real_rir)
+    meta = train(
+        args.data,
+        assets.cache(),
+        use_noise=not args.no_noise,
+        real_rir=args.real_rir,
+        clips_per_speaker=args.clips_per_speaker,
+        background=args.background,
+    )
     print(json.dumps(meta, indent=2))
 
 

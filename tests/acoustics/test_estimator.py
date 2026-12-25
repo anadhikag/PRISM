@@ -69,3 +69,16 @@ def test_split_overlap_rejected():
     row = dict(speaker="1", source="a", rir_seed=1, noise_sha256="", split="train")
     with pytest.raises(ValueError):
         train.check_disjoint([row, row | {"split": "val", "source": "b", "rir_seed": 2}])
+
+
+def test_background_noise_split(tmp_path, trained):
+    data = trained[1]
+    rng = np.random.default_rng(0)
+    for split in train.SPEAKERS:
+        (tmp_path / split).mkdir()
+        sf.write(tmp_path / split / "n.wav", rng.normal(0, 0.1, 48_000), 16_000)
+    rows = train.plan(train.select(data), data, None, train.background_noise(tmp_path))
+    assert {r["noise_id"] == "none" for r in rows} == {True, False}
+    for row in rows:
+        assert row["noise_id"] == "none" or f"/{row['split']}/" in row["noise_id"]
+    train.render_row(next(r for r in rows if r["noise_id"] != "none"), data, tmp_path)

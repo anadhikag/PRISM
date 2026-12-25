@@ -1,7 +1,27 @@
 # Member 3 handoff • acoustics
 
-**Status: code complete for render() and the training pipeline. The room classifier is NOT trained
-and no real inference has been run.** The Day 3 sign-off is open.
+**Status: the room classifier is trained and validated on VCTK speech from MS-SNSD, a substitute
+for LibriSpeech dev-clean, which was unreachable. It is not the Day 5 evaluation.**
+
+## Trained model
+
+| Item | Value |
+|---|---|
+| Speech | MS-SNSD clean_train, first 40 speakers by ID: 24 train, 8 validation, 8 test (unused), up to 60 clips of 3-8 s each |
+| Noise | MS-SNSD non-speech noise, different files per split, on two takes in three |
+| Training windows / validation clips | 21,476 / 1,920 |
+| Validation macro-F1 | 0.693 overall, 0.864 clean, 0.598 noisy (majority baseline 0.100) |
+| Main confusion | hall (medium) predicted as cathedral (long) |
+| Model SHA-256 | 9a23d15f12764aa5e0559be0d2664d195679433fda1ed3b0e099018abfb1e5f1 |
+
+Reproduce after checking out MS-SNSD at the commit pinned in prepare_snsd.py:
+
+```sh
+python -m prism.acoustics.prepare_snsd MS-SNSD snsd_data
+python -m prism.acoustics.train --data snsd_data/speech --background snsd_data/background --clips-per-speaker 60
+```
+
+All rooms are simulated. No measured impulse response or team recording has been tested.
 
 ## Install and run
 
@@ -24,24 +44,18 @@ Python 3.11, root requirements.txt, scikit-learn 1.9.1, joblib 1.6.0.
 
 ## Test counts (Linux, Python 3.11.15)
 
-- With acoustics requirements: 74 passed (whole repository).
-- With requirements-dev.txt only, as in CI: 72 passed, 2 skipped (classifier tests need sklearn).
-- Ruff check, format check and preflight passed. Windows was not tested.
-
-Classifier tests train on synthetic noise bursts. They check mechanics, not accuracy.
+See the latest CI run. Classifier unit tests train on synthetic bursts and check mechanics only.
+Windows was not tested.
 
 ## Open items
 
 | Item | Needs |
 |---|---|
-| Train and validate the classifier, report macro-F1 against majority | LibriSpeech dev-clean (OpenSLR was unreachable from the build machine) |
-| Traffic and forest rendering on real audio | Eight different team recordings without speech |
+| Retrain on LibriSpeech dev-clean as planned | Access to OpenSLR |
+| Traffic and forest rendering | Team recordings for render, train, val and test |
 | Measured RIR check | One OpenSLR 28 impulse response |
-| Real input ID, output summary, end-to-end runtime | A consented clip and a trained model |
-| Model, manifest and noise SHA-256 | Written by train (model.json, manifest.csv) and fetch (assets.json) under .cache/acoustics |
-| Day 5 held-out scoring | Frozen model, plus M1 transcription and M2 speaker and pitch |
-
-Runtime so far: rendering a 10 s tone took under 0.02 s on one Linux CPU core.
+| Smoke run on a consented team clip | The team (a public VCTK validation clip was used so far) |
+| Day 5 held-out scoring | Frozen model, plus M1 and M2 modules |
 
 ## Choices where the spec was silent
 
