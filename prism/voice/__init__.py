@@ -1,1 +1,5 @@
-"""Member 2 • Expose voice operations through api.py."""
+"""Member 2 • Speaker, pitch and paired learning."""
+
+from . import api
+
+__all__ = ["api"]
