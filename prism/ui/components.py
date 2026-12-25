@@ -65,8 +65,6 @@ def comparison():
     rows = "".join(
         f'<tr><th scope="row">{metric}</th><td>—</td><td>—</td></tr>'
         for metric in (
-            "Transcript differences",
-            "Word error rate",
             "Speaker cosine similarity",
             "Pitch drift",
             "Estimated room",
