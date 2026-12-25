@@ -10,9 +10,11 @@ for LibriSpeech dev-clean, which was unreachable. It is not the Day 5 evaluation
 | Speech | MS-SNSD clean_train, first 40 speakers by ID: 24 train, 8 validation, 8 test (unused), up to 60 clips of 3-8 s each |
 | Noise | MS-SNSD non-speech noise, different files per split, on two takes in three |
 | Training windows / validation clips | 21,476 / 1,920 |
-| Validation macro-F1 | 0.693 overall, 0.864 clean, 0.598 noisy (majority baseline 0.100) |
+| Validation macro-F1 | 0.855 overall, 0.973 clean, 0.794 noisy (majority baseline 0.100) |
+| Extra check, 18 other speakers and unused noise files | 0.957 overall, 0.965 clean, 0.953 noisy (previous features: 0.794, 0.867, 0.756) |
 | Main confusion | hall (medium) predicted as cathedral (long) |
-| Model SHA-256 | 9a23d15f12764aa5e0559be0d2664d195679433fda1ed3b0e099018abfb1e5f1 |
+| Features | Version 2 adds per-band decay and modulation. Forest uses min_samples_leaf=5 |
+| Model SHA-256 | f179bdd7297b1e9448d8c474b05d2dcfdcc8a3347f41c60837eb5b009b49b1ab |
 
 Reproduce after checking out MS-SNSD at the commit pinned in prepare_snsd.py:
 
@@ -21,7 +23,8 @@ python -m prism.acoustics.prepare_snsd MS-SNSD snsd_data
 python -m prism.acoustics.train --data snsd_data/speech --background snsd_data/background --clips-per-speaker 60
 ```
 
-All rooms are simulated. No measured impulse response or team recording has been tested.
+The extra check used up to 20 clips per speaker. The features were chosen on the validation speakers.
+All rooms are simulated, with fixed early reflections the model may rely on. No measured impulse response or team recording has been tested.
 
 ## Install and run
 

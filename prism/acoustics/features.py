@@ -5,11 +5,13 @@ from scipy.fft import dct, rfft
 
 import config
 
-VERSION = 1
+VERSION = 2
 WINDOW = 2 * config.SAMPLE_RATE
 HOP = config.SAMPLE_RATE
 FRAME, STEP, NFFT = 400, 160, 512  # 25 ms frames every 10 ms
 MELS = 26
+BANDS = ((0, 6), (6, 12), (12, 19), (19, 26))  # mel filter ranges
+MODULATION_HZ = ((0.5, 2), (2, 4), (4, 8), (8, 16), (16, 32))
 SLOPE_FRAMES = 10  # 100 ms regression span
 
 
@@ -36,8 +38,29 @@ def _mel_bank():
 MEL_BANK = _mel_bank()
 
 
+def _band_decay(mel: np.ndarray, floor: float) -> list[float]:
+    """Per-band decay slopes, level range and envelope modulation.
+
+    Noise usually fills only part of the spectrum, so other bands still show the room.
+    """
+    t = np.arange(SLOPE_FRAMES) * STEP / config.SAMPLE_RATE
+    t = t - t.mean()
+    hz = np.fft.rfftfreq(NFFT, STEP / config.SAMPLE_RATE)
+    total = (hz >= MODULATION_HZ[0][0]) & (hz < MODULATION_HZ[-1][1])
+    out: list[float] = []
+    for first, last in BANDS:
+        db = 10 * np.log10(mel[:, first:last].sum(axis=1) + floor)
+        slopes = np.lib.stride_tricks.sliding_window_view(db, SLOPE_FRAMES) @ t / (t @ t)
+        low, median, high = np.percentile(db, [10, 50, 90])
+        spectrum = np.abs(rfft(db - db.mean(), NFFT)) ** 2
+        energy = spectrum[total].sum() + 1e-9
+        out += [*np.percentile(slopes, [5, 10, 25, 75, 90]), high - low, median - low]
+        out += [spectrum[(hz >= lo) & (hz < hi)].sum() / energy for lo, hi in MODULATION_HZ]
+    return out
+
+
 def extract(window: np.ndarray) -> np.ndarray:
-    """Decay slope statistics, spectral flux and MFCC 1-13 means and SDs."""
+    """Full and per-band decay statistics, spectral flux and MFCC 1-13 means and SDs."""
     window = np.asarray(window, dtype=np.float64)
     frames = np.lib.stride_tricks.sliding_window_view(window, FRAME)[::STEP] * np.hanning(FRAME)
     magnitude = np.abs(rfft(frames, NFFT, axis=1))
@@ -64,5 +87,6 @@ def extract(window: np.ndarray) -> np.ndarray:
             [falling.size / slopes.size, flux.mean(), flux.std()],
             mfcc.mean(axis=0),
             mfcc.std(axis=0),
+            _band_decay(mel, floor),
         )
     ).astype(np.float32)

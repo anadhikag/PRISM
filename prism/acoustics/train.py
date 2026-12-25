@@ -175,7 +175,11 @@ def train(
             x.append(features.extract(window))
             y.append(model.LABELS[row["room"]])
     forest = RandomForestClassifier(
-        n_estimators=150, class_weight="balanced", random_state=config.DEFAULT_SEED, n_jobs=1
+        n_estimators=150,
+        class_weight="balanced",
+        min_samples_leaf=5,  # limits memorising single windows
+        random_state=config.DEFAULT_SEED,
+        n_jobs=1,
     )
     forest.fit(np.stack(x), y)
 

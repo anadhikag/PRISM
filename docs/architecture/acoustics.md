@@ -16,7 +16,8 @@ sides meet: it labels rendered clips with the class mapped from the room used to
 | hall | 0.9 s | medium |
 | cathedral | 2.4 s | long |
 
-Features ignore overall gain: decay slope statistics, spectral flux, MFCC 1-13 means and SDs.
+Features ignore overall gain: decay slope statistics, spectral flux, MFCC 1-13 means and SDs, plus decay slopes,
+level range and envelope modulation in four frequency bands.
 
 ## Splits and reproduction
 
