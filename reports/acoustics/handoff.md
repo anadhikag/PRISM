@@ -24,14 +24,24 @@ are in [room_results.md](room_results.md). Manifest and noise hashes are written
 
 76 passed (whole repository). Classifier unit tests use synthetic bursts. Windows was not tested.
 
+## A model and noise folder for deployment
+
+assets.seed_from_bundle() copies prism/acoustics/artifacts/{model,noise}/ into an empty cache, so a
+fresh clone or a hosted Space that never ran train.py can still call estimate() and
+render(..., noise=...). That folder is NOT in git: .gitignore blocks *.joblib, *.wav and artifacts/
+on purpose, and ESC-50 is noncommercial, so its noise should not sit in a public repo anyway.
+Unzip the model attached to this handoff into prism/acoustics/artifacts/ yourself (or point a
+Space's build step at it, or track it with git-lfs if the team wants it in git). Running train.py
+or fetch --noise-dir with your own data fills the cache first and is never overwritten by it.
+
 ## Open items
 
 | Item | Needs |
 |---|---|
-| Traffic and forest noise | ESC-50 stand-ins in use. Replace with team recordings |
-| Measured RIR check | One OpenSLR 28 impulse response |
-| Smoke run on a consented team clip | The team |
-| Day 5 held-out scoring | Frozen model, plus M1 and M2 modules |
+| Traffic and forest noise | ESC-50 stand-ins in use. Replace with team recordings, then run prepare_noise.py or fetch --noise-dir and retrain |
+| Measured RIR check | train.py --real-rir is implemented. OpenSLR 28 could not be reached from this build machine |
+| Smoke run on a consented team clip | A team member's own recording. Only public clips have been used so far |
+| Day 5 held-out scoring | M1's prism/content (feature/content, unmerged) and M2's prism/voice (not yet implemented) |
 
 ## Choices where the spec was silent
 

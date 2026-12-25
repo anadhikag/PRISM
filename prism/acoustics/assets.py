@@ -18,8 +18,27 @@ NOISE_SETS = ("render", *SPLITS)
 SCENES = ("traffic", "forest")
 
 
+BUNDLED = Path(__file__).resolve().parent / "artifacts"
+
+
 def cache() -> Path:
     return config.model_cache("acoustics")
+
+
+def seed_from_bundle(root: Path) -> list[str]:
+    """Copy the model and noise checked into the repo, the first time a cache is empty.
+
+    Lets a fresh clone, or a hosted Space with no training step, use estimate() and
+    render(..., noise=...) right away. A cache that already has a sub-folder is left alone,
+    even a partial one, so a real train or fetch run is never overwritten.
+    """
+    copied = []
+    for sub in ("model", "noise"):
+        src, dst = BUNDLED / sub, root / sub
+        if src.is_dir() and not dst.exists():
+            shutil.copytree(src, dst)
+            copied.append(sub)
+    return copied
 
 
 def sha256(path: Path) -> str:

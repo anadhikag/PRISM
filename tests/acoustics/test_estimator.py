@@ -8,13 +8,24 @@ import soundfile as sf
 
 import config
 import contracts as ct
-from prism.acoustics import api, features, model, train
+from prism.acoustics import api, assets, features, model, train
 
 
 def test_missing_model(tmp_path, monkeypatch, one_second):
     monkeypatch.setattr(config, "CACHE", tmp_path)
+    monkeypatch.setattr(assets, "BUNDLED", tmp_path / "no-such-bundle")
     with pytest.raises(ct.MissingWeights):
         api.estimate(one_second)
+
+
+def test_bundle_seeds_an_empty_cache(tmp_path, monkeypatch, five_seconds):
+    """Once prism/acoustics/artifacts/ is unzipped locally, an empty cache still works."""
+    if not (assets.BUNDLED / "model/room_rf.joblib").is_file():
+        pytest.skip("prism/acoustics/artifacts/ is not unzipped locally (kept out of git)")
+    monkeypatch.setattr(config, "CACHE", tmp_path)
+    result = api.estimate(five_seconds)
+    ct.validate_result("estimate", result)
+    assert (tmp_path / "acoustics/model/room_rf.joblib").is_file()
 
 
 def test_features_ignore_gain(seeded_noise):
@@ -82,3 +93,16 @@ def test_background_noise_split(tmp_path, trained):
     for row in rows:
         assert row["noise_id"] == "none" or f"/{row['split']}/" in row["noise_id"]
     train.render_row(next(r for r in rows if r["noise_id"] != "none"), data, tmp_path)
+
+
+def test_filenames_never_influence_prediction(trained, monkeypatch, tmp_path, five_seconds):
+    """estimate() takes samples only. Renaming or shuffling files on disk cannot change it."""
+    base = trained[0]
+    monkeypatch.setattr(config, "CACHE", base)
+    import inspect
+
+    assert "path" not in inspect.signature(model.predict_room).parameters
+    assert "filename" not in inspect.getsource(features.extract)
+    before = api.estimate(five_seconds)
+    (tmp_path / "zzz_renamed.wav").write_bytes(b"unrelated bytes on disk")
+    assert api.estimate(five_seconds) == before

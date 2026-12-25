@@ -31,4 +31,4 @@ None of these files are in git.
 | MS-SNSD speech (Edinburgh 56 speaker set, derived from VCTK) | [microsoft/MS-SNSD](https://github.com/microsoft/MS-SNSD), [Edinburgh DataShare 2791](https://datashare.is.ed.ac.uk/handle/10283/2791), CC BY 4.0 | Earlier experiments only |
 | MS-SNSD noise | Same repository. Freesound files under CC0, DEMAND files under CC BY-SA 3.0 | Earlier experiments only |
 | ESC-50 engine, car horn, birds, crickets | [ESC-50](https://github.com/karolpiczak/ESC-50), K. J. Piczak, CC BY-NC 3.0 | Stand-in traffic and forest noise. Noncommercial only |
-| room_rf.joblib | Trained from LibriSpeech and ESC-50 noise | Keep local until licences are reviewed |
+| room_rf.joblib, training noise | Trained from LibriSpeech and ESC-50 noise | Kept out of git on purpose (.gitignore). ESC-50 is noncommercial; replace before any commercial release |

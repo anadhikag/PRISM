@@ -21,6 +21,8 @@ def load(root: Path):
     """joblib files execute code on load. Only load a model you trained yourself."""
     weights, card = paths(root)
     if not weights.is_file() or not card.is_file():
+        assets.seed_from_bundle(root)
+    if not weights.is_file() or not card.is_file():
         raise ct.MissingWeights(
             "Room classifier not trained. Run python -m prism.acoustics.train"
         )
