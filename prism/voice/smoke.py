@@ -6,7 +6,6 @@ from pathlib import Path
 import numpy as np
 
 import config as c
-import contracts as ct
 
 
 def _load_wav(path: Path) -> np.ndarray:

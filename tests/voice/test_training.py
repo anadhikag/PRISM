@@ -1,7 +1,6 @@
 """Member 2 • Training tests (style encoder, preprocessor, reproducibility)."""
 
 import json
-import math
 from pathlib import Path
 
 import numpy as np
@@ -18,7 +17,6 @@ from prism.voice.train import (
 
 def test_extract_style_features_dimension():
     """Style features must be exactly 10 dimensions."""
-    import soundfile as sf
 
     # Create a synthetic voiced signal.
     t = np.arange(16000 * 2) / 16000
@@ -51,7 +49,6 @@ def test_feature_preprocessor_fit_transform():
 
 def test_preprocessor_not_fit_on_val_test():
     """Preprocessor statistics must come from training data only."""
-    import tempfile
 
     features_train = [np.ones(10, dtype=np.float32) * i for i in range(1, 6)]
     features_val = [np.ones(10, dtype=np.float32) * 100.0]
@@ -68,7 +65,6 @@ def test_same_initialization_both_models():
     """Both models must use identical initialization (same seed)."""
     import torch
 
-    _build_style_encoder  # ensure importable
     # Build two models with the same seed.
     from prism.voice.train import _set_seed
 

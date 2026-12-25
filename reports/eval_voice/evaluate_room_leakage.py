@@ -7,7 +7,6 @@ dry/wet style codes to predict whether a code came from dry or wet speech.
 import csv
 import hashlib
 import json
-import math
 from pathlib import Path
 
 import numpy as np
@@ -28,7 +27,7 @@ def _load_style_codes(manifest_path: Path, preprocessor_path: Path,
     """Load dry and wet style codes for all validation samples."""
     import torch
 
-    from prism.voice.train import _build_style_encoder, FeaturePreprocessor
+    from prism.voice.train import FeaturePreprocessor, _build_style_encoder
 
     pre = FeaturePreprocessor.load(preprocessor_path)
     model = _build_style_encoder()
@@ -161,7 +160,6 @@ def _random_forest_predict(X_train, y_train, X_test, max_depth=4, seed=42):
 def run_evaluation(models_dir: Path, manifest_path: Path,
                    preprocessor_path: Path, out_dir: Path) -> dict:
     """Run room-leakage evaluation for both lambda values."""
-    import soundfile as sf
 
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -177,13 +175,6 @@ def run_evaluation(models_dir: Path, manifest_path: Path,
 
         dry_codes = data["dry"]
         wet_codes = data["wet"]
-        labels = data["labels"]
-        actors = data["actors"]
-
-        # Build dry/wet classification dataset.
-        # X: style codes, y: 0=dry, 1=wet
-        X = np.vstack([dry_codes, wet_codes])
-        y = np.array([0] * len(dry_codes) + [1] * len(wet_codes))
 
         # Leave-one-actor-out: train on actors 01-16 subset, test on held-out.
         # Since these are all training actors, we do a simple split.
@@ -214,9 +205,9 @@ def run_evaluation(models_dir: Path, manifest_path: Path,
         rf_ba = _balanced_accuracy(y_test, rf_pred)
 
         # Dry emotion macro-F1 (using dry codes as features, emotion as target).
-        dry_labels = np.array([EMOTION_LABELS.index(l) for l in
+        dry_labels = np.array([EMOTION_LABELS.index(label) for label in
                               [data["labels"][i] for i in train_idx]])
-        dry_test_labels = np.array([EMOTION_LABELS.index(l) for l in
+        dry_test_labels = np.array([EMOTION_LABELS.index(label) for label in
                                    [data["labels"][i] for i in test_idx]])
 
         # Train a simple classifier on dry codes for emotion.

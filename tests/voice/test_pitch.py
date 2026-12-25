@@ -4,7 +4,6 @@ import numpy as np
 import pytest
 
 import config as c
-import contracts as ct
 
 
 def _make_voiced(duration_s: float = 2.0, f0: float = 120.0) -> np.ndarray:
@@ -28,8 +27,9 @@ def _make_unvoiced(duration_s: float = 2.0) -> np.ndarray:
 # ---------------------------------------------------------------------------
 
 def test_style_interface(invalid_shape):
-    from prism.voice import api
     from inspect import signature
+
+    from prism.voice import api
 
     method = api.style
     assert signature(method).replace(return_annotation=None).bind(invalid_shape)
@@ -38,8 +38,9 @@ def test_style_interface(invalid_shape):
 
 
 def test_modify_interface(invalid_shape):
-    from prism.voice import api
     from inspect import signature
+
+    from prism.voice import api
 
     method = api.modify
     assert signature(method).replace(return_annotation=None).bind(invalid_shape, semitones=0.0)
@@ -101,8 +102,9 @@ def test_style_output_contract(pitched):
 @pytest.mark.model
 def test_modify_plus_2_semitones_shifts_f0():
     """+2 semitones should move median F0 by 2 ± 0.5 semitones."""
-    from prism.voice import api
     import pyworld
+
+    from prism.voice import api
 
     x = _make_voiced(duration_s=2.0, f0=120.0)
     y = api.modify(x, semitones=2.0)
@@ -127,8 +129,9 @@ def test_modify_plus_2_semitones_shifts_f0():
 @pytest.mark.model
 def test_modify_minus_2_semitones_shifts_f0():
     """-2 semitones should move median F0 down by 2 ± 0.5 semitones."""
-    from prism.voice import api
     import pyworld
+
+    from prism.voice import api
 
     x = _make_voiced(duration_s=2.0, f0=150.0)
     y = api.modify(x, semitones=-2.0)
@@ -164,8 +167,8 @@ def test_modify_no_voiced_frames_safe():
 @pytest.mark.model
 def test_style_pitch_track_length(pitched):
     """Pitch track length must match duration * 1000 / HOP_MS."""
+
     from prism.voice import api
-    import pyworld
 
     result = api.style(pitched)
     expected = round(len(pitched) / c.SAMPLE_RATE * 1000 / c.HOP_MS)

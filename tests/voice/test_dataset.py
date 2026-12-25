@@ -1,7 +1,5 @@
 """Member 2 • RAVDESS dataset tests."""
 
-import json
-import zipfile
 from pathlib import Path
 
 import pytest
@@ -30,14 +28,14 @@ def test_parse_ravdess_filename():
 
 def test_parse_kept_emotions():
     """Kept emotion codes: 01 neutral, 03 happy, 04 sad, 05 angry."""
-    from prism.voice.train import KEEP_EMOTIONS, EMOTION_LABELS
+    from prism.voice.train import EMOTION_LABELS, KEEP_EMOTIONS
     assert KEEP_EMOTIONS == {"01", "03", "04", "05"}
     assert EMOTION_LABELS == ["neutral", "happy", "sad", "angry"]
 
 
 def test_actor_splits_no_overlap():
     """Actors must be split without overlap: train 01-16, val 17-20, test 21-24."""
-    from prism.voice.train import TRAIN_ACTORS, VAL_ACTORS, TEST_ACTORS
+    from prism.voice.train import TEST_ACTORS, TRAIN_ACTORS, VAL_ACTORS
     assert len(TRAIN_ACTORS) == 16
     assert len(VAL_ACTORS) == 4
     assert len(TEST_ACTORS) == 4
@@ -98,7 +96,6 @@ def test_prepare_dataset_structure(tmp_path):
 @pytest.mark.slow
 def test_augmentation_paired_dry_wet(tmp_path):
     """Augmentation must generate paired dry/wet versions with correct properties."""
-    from prism.voice.train import augment_training
 
     manifest = {
         "train": [

@@ -6,7 +6,6 @@ from pathlib import Path
 
 import config as c
 
-
 ECAPA_MODEL_URL = "https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb"
 ECAPA_FILES = [
     "spkrec-ecapa-voxceleb/model.ckpt",
@@ -27,8 +26,6 @@ def fetch() -> None:
     This must be run explicitly: ``python -m prism.voice.fetch``.
     Weights are never downloaded at import time.
     """
-    import torch
-    import torchaudio
     from speechbrain.pretrained import SpeakerRecognition
 
     cache_dir = Path(c.model_cache("voice"))
@@ -46,7 +43,7 @@ def fetch() -> None:
         )
     except Exception as exc:
         print(f"Failed to download ECAPA weights: {exc}", file=sys.stderr)
-        raise SystemExit(1)
+        raise SystemExit(1) from exc
 
     # Record SHA-256 hashes of downloaded files.
     hash_file = cache_dir / "hashes.sha256"

@@ -193,7 +193,7 @@ def _apply_simple_reverb(x: np.ndarray, decay_s: float, seed: int) -> np.ndarray
 
     This is Member 2's own augmentation code; it does not depend on Member 3.
     """
-    rng = np.random.default_rng(seed)
+    _rng = np.random.default_rng(seed)
     fs = 16000
     n = len(x)
 
@@ -426,9 +426,9 @@ class FeaturePreprocessor:
 
 
 def _set_seed(seed: int = 42) -> None:
-    import torch
-
     import random as _r
+
+    import torch
 
     _r.seed(seed)
     np.random.seed(seed)
@@ -443,7 +443,6 @@ def _device() -> str:
 
 def _build_style_encoder(device: str):
     """Build the style encoder: 10 -> 16 ReLU -> 8 -> 4."""
-    import torch
     import torch.nn as nn
 
     class StyleEncoder(nn.Module):
@@ -598,7 +597,7 @@ def train_models(
         best_val_f1 = -1.0
         best_state = None
 
-        for epoch in range(epochs):
+        for _epoch in range(epochs):
             model.train()
             epoch_losses = []
             for f_dry, f_wet, labels_batch in train_loader:
@@ -639,9 +638,9 @@ def train_models(
             # Macro-F1 computation.
             f1s = []
             for cls in range(4):
-                tp = sum(1 for p, t in zip(val_preds, val_true) if p == cls and t == cls)
-                fp = sum(1 for p, t in zip(val_preds, val_true) if p == cls and t != cls)
-                fn = sum(1 for p, t in zip(val_preds, val_true) if p != cls and t == cls)
+                tp = sum(1 for p, t in zip(val_preds, val_true, strict=True) if p == cls and t == cls)
+                fp = sum(1 for p, t in zip(val_preds, val_true, strict=True) if p == cls and t != cls)
+                fn = sum(1 for p, t in zip(val_preds, val_true, strict=True) if p != cls and t == cls)
                 prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
                 rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
                 f1 = 2 * prec * rec / (prec + rec) if (prec + rec) > 0 else 0.0

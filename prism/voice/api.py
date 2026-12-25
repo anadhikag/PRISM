@@ -2,9 +2,10 @@
 
 from pathlib import Path
 
+import numpy as np
+
 import config as c
 import contracts as ct
-import numpy as np
 
 # Cached model, loaded once per process.
 _ecapa = None
@@ -22,7 +23,9 @@ def _load_style_model():
         return _style_model, _style_preprocessor, _style_labels
 
     import json
+
     import torch
+
     from . import train
 
     model_dir = Path(c.model_cache("voice")) / "style"
@@ -66,8 +69,10 @@ def _load_ecapa():
     if _ecapa is not None:
         return _ecapa
     try:
-        import torch
-        import torchaudio
+        from importlib import import_module
+
+        import_module("torch")
+        import_module("torchaudio")
         from speechbrain.pretrained import SpeakerRecognition
     except ImportError as exc:
         raise ct.MissingWeights("torch, torchaudio and speechbrain are required for speaker embeddings") from exc
@@ -145,8 +150,8 @@ def _prosody_style(x64: np.ndarray) -> dict:
 
     f0, t = pyworld.dio(x64, fs=fs, frame_period=frame_period)
     f0 = pyworld.stonemask(x64, f0, t, fs=fs)
-    sp = pyworld.cheaptrick(x64, f0, t, fs=fs)
-    ap = pyworld.d4c(x64, f0, t, fs=fs)
+    _sp = pyworld.cheaptrick(x64, f0, t, fs=fs)
+    _ap = pyworld.d4c(x64, f0, t, fs=fs)
 
     duration_s = float(len(x64) / fs)
 
@@ -184,8 +189,9 @@ def _prosody_style(x64: np.ndarray) -> dict:
             pitch_track.append(None)
 
     # Predict emotion using the trained style encoder.
-    from . import train
     import torch
+
+    from . import train
 
     model, preprocessor, labels = _load_style_model()
 
