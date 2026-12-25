@@ -6,9 +6,8 @@ from statistics import median
 from time import perf_counter
 
 import config
-from prism.content.api import get_model, transcribe
+from prism.content.api import get_model, metadata, transcribe
 from prism.content.audio import load_wav
-from prism.content.fetch import REPO, REVISION
 
 
 def main():
@@ -17,7 +16,7 @@ def main():
     path = parser.parse_args().audio or input("Consented WAV path: ").strip().strip('"')
     x = load_wav(path)
     duration = len(x) / config.SAMPLE_RATE
-    print(REPO, REVISION)
+    print(metadata()["repository"], metadata()["revision"])
     print(f"{duration:.5f} s, {config.SAMPLE_RATE} Hz, {x.shape}, {x.dtype}")
     start = perf_counter()
     model = get_model()
