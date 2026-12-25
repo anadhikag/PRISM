@@ -30,4 +30,5 @@ None of these files are in git.
 | Traffic and forest recordings | To be recorded by the team | Pending. Record author, date, consent location, SHA-256 and redistribution decision before use |
 | MS-SNSD speech (Edinburgh 56 speaker set, derived from VCTK) | [microsoft/MS-SNSD](https://github.com/microsoft/MS-SNSD), [Edinburgh DataShare 2791](https://datashare.is.ed.ac.uk/handle/10283/2791), CC BY 4.0 | Trained the current classifier. Attribute on release. Team licence review pending |
 | MS-SNSD noise | Same repository. Freesound files under CC0, DEMAND files under CC BY-SA 3.0 | Training and validation augmentation. Team licence review pending |
-| room_rf.joblib | Trained from MS-SNSD speech and noise | Keep local until licences are reviewed |
+| ESC-50 engine, car horn, birds, crickets | [ESC-50](https://github.com/karolpiczak/ESC-50), K. J. Piczak, CC BY-NC 3.0 | Stand-in traffic and forest noise. Noncommercial only |
+| room_rf.joblib | Trained from MS-SNSD speech and ESC-50 noise | Keep local until licences are reviewed |
