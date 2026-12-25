@@ -1,0 +1,71 @@
+"""Mechanics of training and estimate() on synthetic bursts. Says nothing about accuracy."""
+
+import csv
+
+import numpy as np
+import pytest
+import soundfile as sf
+
+import config
+import contracts as ct
+from prism.acoustics import api, features, model, train
+
+
+def test_missing_model(tmp_path, monkeypatch, one_second):
+    monkeypatch.setattr(config, "CACHE", tmp_path)
+    with pytest.raises(ct.MissingWeights):
+        api.estimate(one_second)
+
+
+def test_features_ignore_gain(seeded_noise):
+    window = features.windows(seeded_noise)[0]
+    assert window.size == 32_000
+    np.testing.assert_allclose(
+        features.extract(window), features.extract(window * 0.1), atol=1e-3
+    )
+
+
+@pytest.fixture(scope="module")
+def trained(tmp_path_factory):
+    pytest.importorskip("sklearn")
+    base = tmp_path_factory.mktemp("synthetic")
+    data = base / "dev-clean"
+    for speaker in range(40):
+        folder = data / str(100 + speaker) / "1"
+        folder.mkdir(parents=True)
+        rng = np.random.default_rng(speaker)
+        gate = np.repeat(rng.random(30) > 0.4, 1600)
+        sf.write(
+            folder / f"{100 + speaker}-1-0000.flac", rng.normal(0, 0.1, 48_000) * gate, 16_000
+        )
+    meta = train.train(data, base / "acoustics", use_noise=False)
+    return base, data, meta
+
+
+def test_training_outputs(trained):
+    base, data, meta = trained
+    assert meta["val_clips"] == 32 and meta["noise_in_training"] is False
+    assert meta["val_macro_f1"] > meta["majority_macro_f1"]
+    with open(base / "acoustics/model/manifest.csv", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    speakers = {s: {r["speaker"] for r in rows if r["split"] == s} for s in train.SPEAKERS}
+    assert [len(v) for v in speakers.values()] == [24, 8, 8]
+    assert max(map(int, speakers["train"])) < min(map(int, speakers["val"]))
+    train.check_disjoint(rows)
+
+
+def test_estimate(trained, monkeypatch, five_seconds):
+    base = trained[0]
+    monkeypatch.setattr(config, "CACHE", base)
+    result = api.estimate(five_seconds)
+    ct.validate_result("estimate", result)
+    assert result["room"] in model.LABELS.values()
+    assert result["scene"] is result["snr_db"] is result["rt60_s"] is None
+    assert api.estimate(five_seconds.copy()) == result
+    assert api.estimate(np.zeros(16_000, dtype=np.float32))["room"] is None
+
+
+def test_split_overlap_rejected():
+    row = dict(speaker="1", source="a", rir_seed=1, noise_sha256="", split="train")
+    with pytest.raises(ValueError):
+        train.check_disjoint([row, row | {"split": "val", "source": "b", "rir_seed": 2}])
