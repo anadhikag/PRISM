@@ -225,7 +225,7 @@ def test_train_models_runs(tmp_path):
         )
 
     results = train_models(
-        samples, tmp_path / "models", epochs=5, batch_size=4, lr=0.001, seed=42
+        samples[:4], samples[4:], tmp_path / "models", epochs=5, batch_size=4, lr=0.001, seed=42
     )
 
     assert 0.0 in results

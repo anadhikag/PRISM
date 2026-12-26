@@ -6,6 +6,11 @@ import pytest
 import config as c
 
 
+@pytest.fixture
+def world():
+    return pytest.importorskip("pyworld")
+
+
 def _make_voiced(duration_s: float = 2.0, f0: float = 120.0) -> np.ndarray:
     """Create a voiced speech-like signal."""
     t = np.arange(int(duration_s * c.SAMPLE_RATE)) / c.SAMPLE_RATE
@@ -71,8 +76,7 @@ def test_modify_zero_is_bit_identical(pitched):
     assert not np.shares_memory(pitched, y)
 
 
-@pytest.mark.model
-def test_modify_output_length_preserved(pitched):
+def test_modify_output_length_preserved(pitched, world):
     """Output length must equal input length."""
     from prism.voice import api
 
@@ -85,12 +89,16 @@ def test_modify_output_length_preserved(pitched):
         assert np.abs(y).max() <= 1.0
 
 
-@pytest.mark.model
-def test_style_output_contract(pitched):
+def test_style_output_contract(pitched, monkeypatch, tmp_path, world):
     """style() must return the correct keys and types."""
     from prism.voice import api
 
+    monkeypatch.setattr(c, "CACHE", tmp_path)
+    monkeypatch.setattr(api, "_style_model", None)
+    before = pitched.copy()
     result = api.style(pitched)
+    np.testing.assert_array_equal(pitched, before)
+    assert result["f0_hz"] == pytest.approx(220, abs=2)
     assert set(result.keys()) == {"f0_hz", "rms_dbfs", "duration_s", "pitch_track", "emotion"}
     assert result["emotion"] is None
     assert isinstance(result["duration_s"], float)
@@ -102,24 +110,22 @@ def test_style_output_contract(pitched):
 
 
 # ---------------------------------------------------------------------------
-# Model-marked tests: require pyworld
+# WORLD tests (no prepared model needed)
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.model
-def test_modify_plus_2_semitones_shifts_f0():
+def test_modify_plus_2_semitones_shifts_f0(world):
     """+2 semitones should move median F0 by 2 ± 0.5 semitones."""
-    import pyworld
 
     from prism.voice import api
 
     x = _make_voiced(duration_s=2.0, f0=120.0)
     y = api.modify(x, semitones=2.0)
 
-    f0_x, t_x = pyworld.dio(x.astype(np.float64), fs=16000, frame_period=10.0)
-    f0_x = pyworld.stonemask(x.astype(np.float64), f0_x, t_x, fs=16000)
-    f0_y, t_y = pyworld.dio(y.astype(np.float64), fs=16000, frame_period=10.0)
-    f0_y = pyworld.stonemask(y.astype(np.float64), f0_y, t_y, fs=16000)
+    f0_x, t_x = world.dio(x.astype(np.float64), fs=16000, frame_period=10.0)
+    f0_x = world.stonemask(x.astype(np.float64), f0_x, t_x, fs=16000)
+    f0_y, t_y = world.dio(y.astype(np.float64), fs=16000, frame_period=10.0)
+    f0_y = world.stonemask(y.astype(np.float64), f0_y, t_y, fs=16000)
 
     voiced_x = f0_x[f0_x > 0]
     voiced_y = f0_y[f0_y > 0]
@@ -133,20 +139,18 @@ def test_modify_plus_2_semitones_shifts_f0():
     assert abs(shift_semitones - 2.0) <= 0.5, f"Shift was {shift_semitones:.2f} semitones"
 
 
-@pytest.mark.model
-def test_modify_minus_2_semitones_shifts_f0():
+def test_modify_minus_2_semitones_shifts_f0(world):
     """-2 semitones should move median F0 down by 2 ± 0.5 semitones."""
-    import pyworld
 
     from prism.voice import api
 
     x = _make_voiced(duration_s=2.0, f0=150.0)
     y = api.modify(x, semitones=-2.0)
 
-    f0_x, t_x = pyworld.dio(x.astype(np.float64), fs=16000, frame_period=10.0)
-    f0_x = pyworld.stonemask(x.astype(np.float64), f0_x, t_x, fs=16000)
-    f0_y, t_y = pyworld.dio(y.astype(np.float64), fs=16000, frame_period=10.0)
-    f0_y = pyworld.stonemask(y.astype(np.float64), f0_y, t_y, fs=16000)
+    f0_x, t_x = world.dio(x.astype(np.float64), fs=16000, frame_period=10.0)
+    f0_x = world.stonemask(x.astype(np.float64), f0_x, t_x, fs=16000)
+    f0_y, t_y = world.dio(y.astype(np.float64), fs=16000, frame_period=10.0)
+    f0_y = world.stonemask(y.astype(np.float64), f0_y, t_y, fs=16000)
 
     voiced_x = f0_x[f0_x > 0]
     voiced_y = f0_y[f0_y > 0]
@@ -159,8 +163,7 @@ def test_modify_minus_2_semitones_shifts_f0():
     assert abs(shift_semitones - (-2.0)) <= 0.5, f"Shift was {shift_semitones:.2f} semitones"
 
 
-@pytest.mark.model
-def test_modify_no_voiced_frames_safe():
+def test_modify_no_voiced_frames_safe(world):
     """Unvoiced audio: modify should not crash, output remains valid."""
     from prism.voice import api
 
@@ -171,8 +174,7 @@ def test_modify_no_voiced_frames_safe():
     assert np.abs(y).max() <= 1.0
 
 
-@pytest.mark.model
-def test_style_pitch_track_length(pitched):
+def test_style_pitch_track_length(pitched, world):
     """Pitch track length must match duration * 1000 / HOP_MS."""
 
     from prism.voice import api
@@ -182,8 +184,7 @@ def test_style_pitch_track_length(pitched):
     assert abs(len(result["pitch_track"]) - expected) <= 1
 
 
-@pytest.mark.model
-def test_modify_peak_limit(pitched):
+def test_modify_peak_limit(pitched, world):
     """Output must be within [-1, 1] after pitch modification."""
     from prism.voice import api
 
@@ -192,11 +193,29 @@ def test_modify_peak_limit(pitched):
         assert np.abs(y).max() <= 1.0 + 1e-6
 
 
-@pytest.mark.model
-def test_modify_does_not_mutate_input(pitched):
+def test_modify_does_not_mutate_input(pitched, world):
     """modify must not change the input array in place."""
     from prism.voice import api
 
     before = pitched.copy()
     api.modify(pitched, semitones=2.0)
     assert np.array_equal(pitched, before)
+
+
+def test_no_resynthesis_for_silence(silence, monkeypatch, world):
+
+    from prism.voice.api import modify, style
+
+    monkeypatch.setattr(world, "synthesize", lambda *a, **kw: pytest.fail("resynthesized"))
+    measured = style(silence)
+    assert measured["f0_hz"] is None
+    assert all(v is None for v in measured["pitch_track"])
+    assert np.array_equal(modify(silence, semitones=-2), silence)
+
+
+def test_common_gain(monkeypatch, pitched):
+    from prism.voice import api
+
+    raw = np.resize([2.0, -1.0, 0.5], pitched.shape)
+    monkeypatch.setattr(api.prosody, "modify_pitch", lambda *a: raw.copy())
+    np.testing.assert_array_equal(api.modify(pitched, semitones=1), raw / 2)
