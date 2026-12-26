@@ -24,6 +24,23 @@ are in [room_results.md](room_results.md). Manifest and noise hashes are written
 
 76 passed (whole repository). Classifier unit tests use synthetic bursts. Windows was not tested.
 
+## Fixes from M1's review
+
+prism/acoustics/fetch.py was accidentally left empty by a bad edit in an earlier patch
+(member3-seed). Restored, and `python -m prism.acoustics.fetch --noise-dir DIR` /
+`fetch --librispeech` work again. assets.load_noise() now also seeds from the bundled copy on
+a miss, same as model.load() already did.
+
+mix.segment() picked its starting point in the noise track using the *wet* length, which
+differs per room (a longer reverb tail needs a longer noise segment). So the same seed could
+start at a different point in the recording depending on the room. Fixed: the seed alone now
+picks the start, and `length` only decides how much is looped from there. Same seed now gives
+the same clip across every room, confirmed by test_noise_excerpt_independent_of_room_length.
+
+render() itself never called the classifier; estimate() and render() are independent, and the
+new test above and the existing render tests confirm render() works with only noise imported,
+no trained model. The empty fetch.py above is the most likely reason that looked coupled.
+
 ## A model and noise folder for deployment
 
 assets.seed_from_bundle() copies prism/acoustics/artifacts/{model,noise}/ into an empty cache, so a

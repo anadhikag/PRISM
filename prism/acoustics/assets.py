@@ -83,6 +83,8 @@ def load_noise(split: str, scene: str, root: Path) -> tuple[np.ndarray, str]:
     """Return (samples, sha256) after checking the registered hash. `root` keys the cache."""
     folder = root / "noise"
     path = folder / split / f"{scene}.wav"
+    if not path.is_file():
+        seed_from_bundle(root)
     try:
         expected = json.loads((folder / "assets.json").read_text("utf-8"))[f"{split}/{scene}"]
         if sha256(path) != expected:

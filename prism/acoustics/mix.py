@@ -19,16 +19,20 @@ def _rms(x):
 
 
 def segment(track: np.ndarray, length: int, seed: int) -> np.ndarray:
-    """Deterministic cut of a noise track, looping short tracks with crossfades."""
+    """Deterministic cut of a noise track, looping short tracks with crossfades.
+
+    The seed alone picks the starting point in `track`, so the same seed starts at the
+    same place whatever `length` is asked for: switching room presets (which changes the
+    wet length) does not change which part of the noise recording gets used.
+    """
     rng = np.random.default_rng(seed % 2**64)
-    if track.size >= length:
-        start = int(rng.integers(track.size - length + 1))
-        return track[start : start + length].astype(np.float64)
+    loop = np.roll(track.astype(np.float64), -int(rng.integers(track.size)))
+    if length <= loop.size:
+        return loop[:length].copy()
     fade = round(CROSSFADE_S * config.SAMPLE_RATE)
-    if track.size < 4 * fade:
+    if loop.size < 4 * fade:
         raise ValueError("Noise track is too short to loop")
     ramp = np.sin(np.linspace(0, np.pi / 2, fade)) ** 2  # equal gain: ramp + reverse == 1
-    loop = np.roll(track.astype(np.float64), -int(rng.integers(track.size)))
     out = loop.copy()
     while out.size < length:
         joined = out[-fade:] * ramp[::-1] + loop[:fade] * ramp

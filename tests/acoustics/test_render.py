@@ -59,6 +59,14 @@ def test_snr_before_limiting(seeded_noise, snr):
     assert achieved == pytest.approx(snr, abs=0.25)
 
 
+def test_noise_excerpt_independent_of_room_length():
+    """The same seed starts at the same point in the track, whatever length a room needs."""
+    track = np.random.default_rng(0).normal(0, 0.2, 200_000)
+    short = mix.segment(track, 5_600, 7)
+    long = mix.segment(track, 38_400, 7)
+    np.testing.assert_array_equal(short, long[: short.size])
+
+
 def test_looping():
     track = np.ones(4_000)
     out = mix.segment(track, 20_000, 1)
