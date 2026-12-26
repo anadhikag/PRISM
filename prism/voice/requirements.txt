@@ -1,1 +1,10 @@
-# Member 2 • add pinned voice dependencies here after Phase 0.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.8.0+cpu
+torchaudio==2.8.0+cpu
+speechbrain==1.0.3
+pyworld==0.3.5
+numpy==2.4.6
+scipy==1.17.1
+soundfile==0.14.0
+psutil==7.2.2
+requests==2.32.5
