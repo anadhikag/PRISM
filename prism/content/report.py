@@ -30,14 +30,19 @@ def fields(obj, keys):
     return {k: (obj or {}).get(k) for k in keys.split()}
 
 
-def clip_record(session, key, evaluation, archive):
+def measurements(session, key):
     x, analysis = session.recording(key)
-    variant = session.variants.get(key)
-    requested = (
-        fields(vars(variant.requested), "semitones room noise snr_db seed") if variant else None
-    )
+    measured = fields(analysis.style if analysis else None, "f0_hz rms_dbfs duration_s emotion")
+    measured.update(fields(analysis.estimate if analysis else None, "room scene snr_db rt60_s"))
+    comparison = session.comparisons.get(key) if x is not None else None
+    measured.update(fields(vars(comparison) if comparison else None, "cosine pitch_drift"))
+    return measured
+
+
+def stage_warnings(session, key):
+    _, analysis = session.recording(key)
     warnings = []
-    for stage in (variant, analysis):
+    for stage in (session.variants.get(key), analysis):
         if stage:
             for w in stage.warnings:
                 if w.stage in (
@@ -49,10 +54,15 @@ def clip_record(session, key, evaluation, archive):
                     "render",
                 ):
                     warnings.append(f"{w.stage} unavailable")
-    measured = fields(analysis.style if analysis else None, "f0_hz rms_dbfs duration_s emotion")
-    measured.update(fields(analysis.estimate if analysis else None, "room scene snr_db rt60_s"))
-    comparison = session.comparisons.get(key) if x is not None else None
-    measured.update(fields(vars(comparison) if comparison else None, "cosine pitch_drift"))
+    return warnings
+
+
+def clip_record(session, key, evaluation, archive):
+    x, analysis = session.recording(key)
+    variant = session.variants.get(key)
+    requested = (
+        fields(vars(variant.requested), "semitones room noise snr_db seed") if variant else None
+    )
     filename = digest = samples = duration = None
     if x is not None:
         data = wav_bytes(x)
@@ -80,8 +90,8 @@ def clip_record(session, key, evaluation, archive):
         )
         if model
         else None,
-        measured=measured,
-        warnings=warnings,
+        measured=measurements(session, key),
+        warnings=stage_warnings(session, key),
         evaluation=evaluation,
     )
 

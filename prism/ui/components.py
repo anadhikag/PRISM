@@ -62,14 +62,6 @@ def player(label):
 
 
 def comparison():
-    rows = "".join(
-        f'<tr><th scope="row">{metric}</th><td>—</td><td>—</td></tr>'
-        for metric in (
-            "Speaker cosine similarity",
-            "Pitch drift",
-            "Estimated room",
-        )
-    )
-    gr.HTML(
-        f'<table class="metrics"><thead><tr><th>Measurement</th><th>Variant A</th><th>Variant B</th></tr></thead><tbody>{rows}</tbody></table>'
-    )
+    from prism.ui.evidence import metrics
+
+    gr.HTML(metrics(callbacks.Take()))

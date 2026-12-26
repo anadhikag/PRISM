@@ -84,7 +84,6 @@ def build():
             "WER measures word edits between the confirmed reference and recognized speech."
         )
         scores = gr.HTML(evidence.comparison(cb.Take()), elem_id="comparison")
-        ui.comparison()
         with gr.Accordion("Research results and export", open=False):
             scope = gr.Markdown("No source")
             with gr.Row():
