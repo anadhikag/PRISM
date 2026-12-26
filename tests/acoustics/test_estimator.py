@@ -1,6 +1,7 @@
 """Mechanics of training and estimate() on synthetic bursts. Says nothing about accuracy."""
 
 import csv
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -91,7 +92,7 @@ def test_background_noise_split(tmp_path, trained):
     rows = train.plan(train.select(data), data, None, train.background_noise(tmp_path))
     assert {r["noise_id"] == "none" for r in rows} == {True, False}
     for row in rows:
-        assert row["noise_id"] == "none" or f"/{row['split']}/" in row["noise_id"]
+        assert row["noise_id"] == "none" or Path(row["noise_id"]).parent.name == row["split"]
     train.render_row(next(r for r in rows if r["noise_id"] != "none"), data, tmp_path)
 
 
