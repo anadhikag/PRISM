@@ -53,3 +53,16 @@ body .gradio-container { width:100% !important; padding:6px 18px 36px !important
   .gradio-container > .main { padding:6px !important; }
   .gradio-container .panel { padding:12px !important; }
 }
+
+.factor p,.factor small {display:block;margin-top:14px;color:#c3d1e2}
+.factor dl div {gap:6px;flex-wrap:wrap}
+.factor dd {margin:0;color:#eef6ff;font-variant-numeric:tabular-nums}
+.contour {margin-top:12px;border-style:solid}
+.contour svg {width:100%;display:block}
+.mode {color:#89eddd;font-weight:600;margin:8px 0}
+.metrics td {font-variant-numeric:tabular-nums}
+@media(max-width:640px){
+  .metrics {table-layout:fixed;overflow-wrap:anywhere}
+  .metrics th:first-child {width:32%}
+  .metrics th,.metrics td {padding:6px 3px}
+}

@@ -131,9 +131,7 @@ def run(browser, url, first, second):
     def upload(path, replace=False):
         inputs = page.locator("input[type=file]")
         (inputs.last if replace else inputs.first).set_input_files(path)
-        expect(page.locator("#status textarea")).to_have_value(
-            "Ready to analyse. Voice, background and editing are unavailable."
-        )
+        expect(page.locator("#status textarea")).to_have_value("Ready to analyse.")
 
     raw = page.locator("#raw textarea")
     draft = page.locator("#draft textarea")
@@ -185,9 +183,7 @@ def run(browser, url, first, second):
     expect(other.locator("#draft textarea")).to_have_value("")
     expect(other.locator(".zip-link")).to_have_count(0)
     other.locator("input[type=file]").first.set_input_files(second)
-    expect(other.locator("#status textarea")).to_have_value(
-        "Ready to analyse. Voice, background and editing are unavailable."
-    )
+    expect(other.locator("#status textarea")).to_have_value("Ready to analyse.")
     other.get_by_role("button", name="Analyse", exact=True).click()
     expect(other.locator("#raw textarea")).not_to_have_value("")
     other.get_by_role("button", name="Confirm reference", exact=True).click()

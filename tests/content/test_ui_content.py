@@ -7,6 +7,7 @@ import contracts
 from prism.content import api
 from prism.ui import callbacks as cb
 from prism.ui.layout import build
+from tests.contract import doubles
 
 
 def test_real_connection():
@@ -19,7 +20,7 @@ def test_reference_and_sessions(tmp_path, one_second):
     sf.write(path, one_second, 16000)
     a, b = cb.Take(), cb.Take()
     cb.change_source(path, a)
-    modules = replace(cb.CONTENT, transcribe=lambda x: {"text": "Raw!"})
+    modules = replace(doubles.DISCONNECTED, transcribe=lambda x: {"text": "Raw!"})
     raw, draft, _ = cb.analyse_take(path, a, "", modules)
     assert raw == draft == "Raw!"
     assert cb.analyse_take(path, a, "edited", modules)[1] == gr.skip()
@@ -42,7 +43,7 @@ def test_replace_during_analysis(tmp_path, one_second):
         assert draft == raw == "" and left is right is None
         return {"text": "late"}
 
-    result = cb.analyse_take(a, take, "", replace(cb.CONTENT, transcribe=late))
+    result = cb.analyse_take(a, take, "", replace(doubles.DISCONNECTED, transcribe=late))
     assert result == (gr.skip(),) * 3
     assert take.analysis is None and take.path == b
     assert cb.analyse_take(a, take, "") == result
@@ -59,6 +60,11 @@ def test_warning(tmp_path, one_second):
     sf.write(path, one_second, 16000)
     take = cb.Take()
     cb.change_source(path, take)
-    raw, _, warning = cb.analyse_take(path, take, "", replace(cb.CONTENT, transcribe=missing))
+    raw, _, warning = cb.analyse_take(
+        path,
+        take,
+        "",
+        replace(doubles.DISCONNECTED, transcribe=missing),
+    )
     assert not raw and "prism.content.fetch" in warning
     assert take.analysis.transcribe is None

@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 
-from pipeline import Session, validate_comparison
+from pipeline import Session, varying
 from prism.content.scoring import normalize, score
 
 IDS = ("source", "A", "B")
@@ -16,6 +16,7 @@ class ContentSession(Session):
     models: dict = field(default_factory=dict)
     pending: bool = False
     version: int = 0
+    jobs: dict = field(default_factory=dict)
 
     def invalidate(self):
         self.version += 1
@@ -26,6 +27,7 @@ class ContentSession(Session):
         self.draft = ""
         self.provenance = "none"
         self.pending = False
+        self.jobs.clear()
         self.timings.clear()
         self.models.clear()
         self.invalidate()
@@ -76,10 +78,18 @@ class ContentSession(Session):
             for key in IDS
         }
 
+    def mode(self):
+        if any(self.recording(k)[0] is None for k in "AB"):
+            return dict(mode="incomplete", factors=[])
+        factors = varying(self.variants["A"].requested, self.variants["B"].requested)
+        mode = "identical"
+        if factors:
+            mode = (
+                "controlled" if len(factors) == 1 and "seed" not in factors else "exploratory"
+            )
+        return dict(mode=mode, factors=factors)
+
     def comparison_warning(self):
-        if all(self.recording(k)[0] is not None for k in ("A", "B")):
-            try:
-                validate_comparison(self.variants["A"].requested, self.variants["B"].requested)
-            except ValueError:
-                return "Descriptive scores only. A and B require one changed control and a fixed seed for an isolated comparison."
+        if self.mode()["mode"] == "exploratory":
+            return "Descriptive scores only. Multiple factors or different seeds."
         return None

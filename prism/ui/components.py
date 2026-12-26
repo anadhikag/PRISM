@@ -44,7 +44,13 @@ def variant(index):
                 interactive=True,
                 min_width=120,
             )
-        s = gr.Slider(*config.SNR_RANGE, value=snr, step=1, label="SNR · dB", interactive=True)
+        s = gr.Slider(
+            *config.SNR_RANGE,
+            value=snr,
+            step=1,
+            label="SNR · dB (inactive without noise)",
+            interactive=True,
+        )
         p = gr.Slider(
             *config.PITCH_RANGE,
             value=pitch,
@@ -53,12 +59,13 @@ def variant(index):
             interactive=True,
         )
         controls = [r, n, s, p]
-        button.click(lambda: callbacks.reset(index), outputs=controls, queue=False)
-        return controls
+        return controls, button
 
 
 def player(label):
-    return gr.Audio(label=label, interactive=False, type="filepath", buttons=[], min_width=250)
+    return gr.Audio(
+        label=label, interactive=False, type="filepath", buttons=["download"], min_width=250
+    )
 
 
 def comparison():

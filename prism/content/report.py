@@ -1,12 +1,14 @@
 """Portable evidence. All scoring rates are fractions, times are seconds."""
 
 import json
+import math
 from datetime import UTC, datetime
 from hashlib import sha256
 from io import BytesIO
 from uuid import uuid4
 from zipfile import ZipFile
 
+import numpy as np
 import soundfile as sf
 
 import config
@@ -36,6 +38,20 @@ def measurements(session, key):
     measured.update(fields(analysis.estimate if analysis else None, "room scene snr_db rt60_s"))
     comparison = session.comparisons.get(key) if x is not None else None
     measured.update(fields(vars(comparison) if comparison else None, "cosine pitch_drift"))
+    if key != "source" and analysis and session.analysis:
+        ref = session.analysis
+        if ref.speaker and analysis.speaker:
+            a, b = (r.speaker["vector"].astype(float) for r in (ref, analysis))
+            measured["cosine"] = float(
+                np.clip(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)), -1, 1)
+            )
+        hz = measured["f0_hz"]
+        base = (ref.style or {}).get("f0_hz")
+        if hz and base and min(hz, base) > 0:
+            measured["pitch_drift"] = 12 * math.log2(hz / base)
+    drift = measured["pitch_drift"]
+    measured["absolute_pitch_drift"] = abs(drift) if drift is not None else None
+    measured["playback_s"] = len(x) / config.SAMPLE_RATE if x is not None else None
     return measured
 
 
@@ -50,10 +66,19 @@ def stage_warnings(session, key):
                     "speaker",
                     "style",
                     "estimate",
+                    "generation",
                     "modify",
                     "render",
                 ):
                     warnings.append(f"{w.stage} unavailable")
+    if analysis and analysis.style and analysis.style["emotion"] is None:
+        warnings.append("experimental emotion unavailable")
+    if analysis and analysis.style and analysis.style["f0_hz"] is None:
+        warnings.append("no voiced pitch")
+    if key in session.variants:
+        v = session.variants[key]
+        if v.requested.noise != "none" and "render unavailable" in warnings:
+            warnings.append(f"check {v.requested.noise} recording")
     return warnings
 
 
@@ -71,9 +96,16 @@ def clip_record(session, key, evaluation, archive):
         digest = sha256(data).hexdigest()
         samples = len(x)
         duration = samples / config.SAMPLE_RATE
-    model = session.models.get(key) if evaluation["hypothesis"] is not None else None
+    model = session.models.get(key)
     return dict(
         clip_id=key,
+        source_id=session.run_id,
+        generation_id=variant.revision if variant else None,
+        analysis_samples=analysis.samples if analysis else None,
+        analysis_duration_s=analysis.samples / config.SAMPLE_RATE if analysis else None,
+        stage_seconds=(variant.stages if variant else {})
+        | (analysis.stages if analysis else {}),
+        models=(model or {}).get("analyzers", {}),
         available=x is not None,
         filename=filename,
         sha256=digest,
@@ -88,7 +120,7 @@ def clip_record(session, key, evaluation, archive):
             model,
             "model repository revision device compute_type cpu_threads num_workers language beam_size temperature vad_filter condition_on_previous_text",
         )
-        if model
+        if model and evaluation["hypothesis"] is not None
         else None,
         measured=measurements(session, key),
         warnings=stage_warnings(session, key),
@@ -98,7 +130,7 @@ def clip_record(session, key, evaluation, archive):
 
 def build_zip(session: ContentSession):
     """Caller holds the session guard throughout serialization. No disk-backed exports."""
-    if session.source is None or session.pending:
+    if session.source is None or session.pending or session.jobs:
         raise ValueError("A stable source is required")
     evaluations = session.evaluations()
     buffer = BytesIO()
@@ -110,7 +142,8 @@ def build_zip(session: ContentSession):
         if warning := session.comparison_warning():
             warnings.append(warning)
         report = dict(
-            schema_version="1.0",
+            schema_version="2.0",
+            comparison=session.mode(),
             run_id=session.run_id,
             created_utc=datetime.now(UTC).isoformat(),
             sample_rate=config.SAMPLE_RATE,

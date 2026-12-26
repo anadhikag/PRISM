@@ -19,7 +19,7 @@ def build():
         <path d="M2 44L25 4L48 44Z" fill="none" stroke="#72e8da" stroke-width="3"/>
         <path d="M12 44L30 13L48 44Z" fill="none" stroke="#88abff" stroke-width="3"/>
         <path d="M22 44L35 22L48 44Z" fill="none" stroke="#da9bf8" stroke-width="3"/></svg>
-        <div><h1>PRISM</h1><p>Controlled speech editing</p></div><span>Development · Phase 1B</span></header>""")
+        <div><h1>PRISM</h1><p>Controlled speech editing</p></div><span>Local CPU</span></header>""")
         ui.section("01", "Source audio", "WAV · 1–10 seconds · Use a quiet recording")
         with gr.Row(equal_height=True):
             source = gr.Audio(
@@ -44,7 +44,7 @@ def build():
             container=False,
             elem_id="status",
         )
-        ui.section("02", "Speech factors", "Speaker, style and background unavailable")
+        ui.section("02", "Speech factors", "Measured from the source")
         with gr.Row(equal_height=True):
             with gr.Column(min_width=205, elem_classes=["panel"]):
                 ui.factor("Content", "#67e6d3", [])
@@ -64,17 +64,17 @@ def build():
                 state = gr.Markdown("Unverified reference", elem_id="verification")
                 confirm = gr.Button("Confirm reference", interactive=False, size="sm")
             with gr.Column(min_width=205, elem_classes=["panel"]):
-                ui.factor("Speaker", "#90bfff", ["Voice reference", "Cosine similarity"])
+                speaker = gr.HTML(evidence.factors(None)[0])
+            with gr.Column(min_width=230, elem_classes=["panel"]):
+                style = gr.HTML(evidence.factors(None)[1])
             with gr.Column(min_width=205, elem_classes=["panel"]):
-                ui.factor("Style", "#c6a2ff", ["Pitch", "Energy", "Duration", "Emotion"])
-                gr.HTML('<div class="contour">Pitch contour pending</div>')
-            with gr.Column(min_width=205, elem_classes=["panel"]):
-                ui.factor("Background", "#ffbd81", ["Estimated room", "Scene", "SNR", "RT60"])
-        ui.section("03", "Controlled edits", "Vary one control for a scored comparison")
+                background = gr.HTML(evidence.factors(None)[2])
+        factors = [speaker, style, background]
+        ui.section("03", "Controlled edits", "Change one factor to isolate its effect")
         with gr.Row():
             controls = [ui.variant(0), ui.variant(1)]
         generate = gr.Button("Generate variants", variant="primary")
-        feedback = gr.Markdown("Voice and acoustic editing are unavailable.")
+        feedback = gr.Markdown("", elem_id="feedback")
         ui.section("04", "Comparison", "Both variants start from the same take")
         with gr.Row():
             original, a, b = [
@@ -94,50 +94,59 @@ def build():
         take = gr.State(cb.Take())
         token = gr.Textbox(visible=False)
         details = [state, scores, confirm, export, scope, link]
+        fast = dict(queue=False, show_progress="hidden")
+        heavy = dict(concurrency_id="cpu", concurrency_limit=1, show_progress="hidden")
+
+        def load(path, session):
+            values = cb.load_source(path, session)
+            return *values, *cb.factors(session), ""
+
         source.change(
-            cb.load_source,
+            load,
             [source, take],
-            [original, reference, status, a, b, raw, token, *details],
-            queue=False,
-            show_progress="hidden",
-        )
-        analyse.click(lambda: "", outputs=link, queue=False)
-        analyse.click(
-            cb.analyse_take,
-            [source, take, reference],
-            [raw, reference, status],
+            [original, reference, status, a, b, raw, token, *details, *factors, feedback],
             trigger_mode="multiple",
-            concurrency_limit=1,
-            show_progress="full",
-            show_progress_on=[raw],
-        ).then(cb.refresh, take, details, queue=False, show_progress="hidden")
+            **fast,
+        )
+        analysis_id = gr.Textbox(visible=False)
+        analyse.click(
+            cb.start_analysis, [take, token], [analysis_id, status, link], **fast
+        ).then(
+            cb.analyse_take,
+            [analysis_id, take, reference],
+            [raw, reference, status],
+            **heavy,
+        ).then(lambda t: (*cb.refresh(t), *cb.factors(t)), take, [*details, *factors], **fast)
         inputs = [take, token, reference]
-        reference.change(
-            cb.edit,
-            inputs,
-            details,
-            trigger_mode="always_last",
-            show_progress="hidden",
-            concurrency_id="reference",
-            concurrency_limit=1,
-        )
-        confirm.click(
-            cb.confirm_reference,
-            inputs,
-            details,
-            show_progress="hidden",
-            concurrency_id="reference",
-            concurrency_limit=1,
-        )
-        export.click(cb.download, inputs, link, concurrency_id="reference", concurrency_limit=1)
-        for fields, player, key in zip(controls, [a, b], "AB", strict=True):
+        reference.input(cb.edit, inputs, details, trigger_mode="always_last", **fast)
+        confirm.click(cb.confirm_reference, inputs, details, **fast)
+        export.click(cb.download, inputs, link, **fast)
+        fields_all = []
+        for index, ((fields, reset), player, key) in enumerate(
+            zip(controls, [a, b], "AB", strict=True)
+        ):
+            fields_all.extend(fields)
+
+            def changed(session, run, letter=key):
+                values = cb.settings_changed(session, run, letter)
+                return *values, ("Generating variants…" if session.jobs else "")
+
+            targets = [player, *details, feedback]
             gr.on(
-                [field.change for field in fields],
-                lambda session, run, letter=key: cb.settings_changed(session, run, letter),
+                [field.input for field in fields],
+                changed,
                 [take, token],
-                [player, *details],
-                show_progress="hidden",
-                queue=False,
+                targets,
+                trigger_mode="multiple",
+                **fast,
             )
-        generate.click(cb.unavailable, source, feedback, queue=False)
+
+            def restore(session, run, i=index, fn=changed):
+                return *cb.reset(i), *fn(session, run)
+
+            reset.click(restore, [take, token], [*fields, *targets], **fast)
+        ticket = gr.Textbox(visible=False)
+        generate.click(
+            cb.begin, [take, token, *fields_all], [ticket, feedback, a, b, *details], **fast
+        ).then(cb.finish, [take, ticket], [a, b, feedback, *details], **heavy)
     return demo

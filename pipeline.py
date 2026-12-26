@@ -1,7 +1,9 @@
 """Session-local orchestration. Rendering owns both room and noise, in that order."""
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from time import perf_counter
 from typing import Literal
 from uuid import uuid4
 
@@ -35,8 +37,15 @@ class Settings:
         ct.validate_render(self.room, self.noise, self.snr_db, self.seed)
 
 
+def varying(a, b):
+    keys = [k for k in vars(a) if getattr(a, k) != getattr(b, k)]
+    if "snr_db" in keys and "none" in (a.noise, b.noise):
+        keys.remove("snr_db")
+    return keys
+
+
 def validate_comparison(a: Settings, b: Settings):
-    if sum(getattr(a, k) != getattr(b, k) for k in vars(a)) != 1 or a.seed != b.seed:
+    if len(varying(a, b)) != 1 or a.seed != b.seed:
         raise ValueError("Scoring requires one changed control and a fixed seed")
     if a.snr_db != b.snr_db and a.noise == "none":
         raise ValueError("SNR has no effect without noise")
@@ -54,6 +63,8 @@ class Analysis:
     speaker: ct.Speaker | None = None
     style: ct.Style | None = None
     estimate: ct.Estimate | None = None
+    samples: int = 0
+    stages: dict = field(default_factory=dict)
     warnings: list[ProcessingWarning] = field(default_factory=list)
 
 
@@ -62,6 +73,8 @@ class Variant:
     requested: Settings
     audio: ct.Waveform | None = None
     measured: Analysis | None = None
+    stages: dict = field(default_factory=dict)
+    revision: str = field(default_factory=lambda: uuid4().hex)
     warnings: list[ProcessingWarning] = field(default_factory=list)
 
 
@@ -132,22 +145,38 @@ def _invoke(stage, fn, warnings, x, **kwargs):
     return result
 
 
-def analyse(x: ct.Waveform, modules: Modules = Modules()) -> Analysis:
+def analyse(x: ct.Waveform, modules: Modules = Modules(), *, isolate=False) -> Analysis:
     ct.validate_audio(x)
-    result = Analysis()
+    result = Analysis(samples=len(x))
     for name in ("transcribe", "speaker", "style", "estimate"):
-        setattr(result, name, _invoke(name, getattr(modules, name), result.warnings, x))
+        start = perf_counter()
+        try:
+            setattr(result, name, _invoke(name, getattr(modules, name), result.warnings, x))
+        except Exception as error:
+            if not isolate:
+                raise
+            logging.getLogger(__name__).error("%s failed (%s)", name, type(error).__name__)
+            result.warnings.append(ProcessingWarning(name, "Analysis failed"))
+        finally:
+            result.stages[name] = perf_counter() - start
     return result
 
 
-def generate(source: ct.Waveform, settings: Settings, modules: Modules = Modules()) -> Variant:
+def generate(
+    source: ct.Waveform, settings: Settings, modules: Modules = Modules(), *, controlled=False
+) -> Variant:
     ct.validate_audio(source, source=True)
     out = Variant(settings)
+    start = perf_counter()
     x = _invoke("modify", modules.modify, out.warnings, source, semitones=settings.semitones)
+    out.stages["modify"] = perf_counter() - start
+    if x is not None and len(x) != len(source):
+        raise ValueError("Pitch changed sample count")
     if x is None:
-        if settings.semitones:
+        if settings.semitones or controlled:
             return out
         x = source
+    start = perf_counter()
     y = _invoke(
         "render",
         modules.render,
@@ -158,10 +187,19 @@ def generate(source: ct.Waveform, settings: Settings, modules: Modules = Modules
         snr_db=settings.snr_db,
         seed=settings.seed,
     )
+    out.stages["render"] = perf_counter() - start
     if y is None:
-        if settings.room != "dry" or settings.noise != "none" or len(out.warnings) > 1:
+        if (
+            controlled
+            or settings.room != "dry"
+            or settings.noise != "none"
+            or len(out.warnings) > 1
+        ):
             return out
         y = x
+    if len(y) < len(source):
+        raise ValueError("Render truncated source")
     out.audio = immutable(y)
-    out.measured = analyse(out.audio, modules)
+    crop = out.audio[: len(source)] if controlled else out.audio
+    out.measured = analyse(crop, modules, isolate=controlled)
     return out

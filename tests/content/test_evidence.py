@@ -51,7 +51,12 @@ def take(one_second):
     t = cb.Take()
     t.replace(one_second)
     t.path = "take.wav"
-    cb.analyse_take(t.path, t, "", replace(cb.CONTENT, transcribe=doubles.transcribe))
+    cb.analyse_take(
+        t.path,
+        t,
+        "",
+        replace(doubles.DISCONNECTED, transcribe=doubles.transcribe),
+    )
     return t
 
 
@@ -67,7 +72,10 @@ def test_reference(take):
     assert take.evaluations()["source"]["wer"] is None
     cb.confirm_reference(take, token, take.draft)
     cb.analyse_take(
-        take.path, take, take.draft, replace(cb.CONTENT, transcribe=doubles.transcribe)
+        take.path,
+        take,
+        take.draft,
+        replace(doubles.DISCONNECTED, transcribe=doubles.transcribe),
     )
     assert take.provenance == "confirmed" and take.draft == "new fixture"
     assert "WER 50.00%" in evidence.comparison(take)
@@ -93,7 +101,12 @@ def test_pending(take):
 
     take.replace(take.source)
     assert (
-        cb.analyse_take(take.path, take, "", replace(cb.CONTENT, transcribe=during))[1]
+        cb.analyse_take(
+            take.path,
+            take,
+            "",
+            replace(doubles.DISCONNECTED, transcribe=during),
+        )[1]
         == gr.skip()
     )
     assert take.draft == "new draft" and take.transcript("source") == "late"
@@ -112,7 +125,12 @@ def test_delayed_confirmation_and_removal(take):
         cb.load_source(None, take)
         return {"text": "late"}
 
-    result = cb.analyse_take(take.path, take, "current", replace(cb.CONTENT, transcribe=clear))
+    result = cb.analyse_take(
+        take.path,
+        take,
+        "current",
+        replace(doubles.DISCONNECTED, transcribe=clear),
+    )
     assert result == (gr.skip(),) * 3
     assert take.analysis is take.source is None and not take.pending
     assert not cb.download(take, current, "current")

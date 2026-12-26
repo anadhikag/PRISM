@@ -1,22 +1,27 @@
 """Session-local source selection and analysis callbacks."""
 
+import json
+import logging
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 from threading import Lock
-from time import perf_counter
+from uuid import uuid4
 
 import gradio as gr
 
-from pipeline import Modules, Settings, analyse
+import config
+from pipeline import Modules, ProcessingWarning, Settings, Variant, analyse, generate
 from prism.content import api, report
 from prism.content.audio import load_wav
 from prism.content.scoring import normalize
 from prism.content.session import ContentSession
 from prism.ui import evidence
+from prism.voice import fetch
 
 DEFAULTS = (Settings(room="bedroom"), Settings(room="cathedral"))
 READY = "Choose a WAV or record a take to start."
-PENDING = "Ready to analyse. Voice, background and editing are unavailable."
+PENDING = "Ready to analyse."
 
 
 def reset(index):
@@ -32,7 +37,7 @@ def select_source(path):
 
 
 def unavailable(path):
-    return "Voice and acoustic editing are unavailable."
+    return "Editing unavailable. Analyse a voiced recording first."
 
 
 @dataclass
@@ -42,7 +47,7 @@ class Take(ContentSession):
 
 # Synchronize only short state transitions. Decoding and inference run outside.
 _guard = Lock()
-CONTENT = Modules(speaker=None, style=None, estimate=None, modify=None, render=None)
+CONTENT = Modules()
 
 
 def change_source(path, take):
@@ -54,7 +59,7 @@ def change_source(path, take):
         return *select_source(None), ""
     try:
         samples = load_wav(path)
-        preview = select_source(path)
+        preview = (report.wav_bytes(samples), "", PENDING, None, None)
     except ValueError as exc:
         with _guard:
             if take.run_id != token:
@@ -68,18 +73,18 @@ def change_source(path, take):
         return *preview, ""
 
 
-def analyse_take(path, take, reference, modules=CONTENT):
+def analyse_take(identity, take, reference, modules=CONTENT):
     with _guard:
-        if take.source is None or path != take.path:
-            return gr.skip(), gr.skip(), gr.skip() if path else READY
+        # Browser requests carry the run ID. Direct module callers may pass their WAV path.
+        if take.source is None or not identity or identity not in (take.run_id, take.path):
+            return (gr.skip(),) * 3
         if take.pending:
             return (gr.skip(),) * 3
         token, source = take.run_id, take.source
         take.pending = True
         take.invalidate()
-    start = perf_counter()
     try:
-        result = analyse(source, modules)
+        result = analyse(source, modules, isolate=True)
     except Exception:
         with _guard:
             if take.run_id == token:
@@ -89,16 +94,12 @@ def analyse_take(path, take, reference, modules=CONTENT):
         if take.run_id != token:
             return (gr.skip(),) * 3
         take.pending = False
-        take.timings["source"] = perf_counter() - start
-        take.models.pop("source", None)
-        if result.transcribe is not None and modules.transcribe is api.transcribe:
-            take.models["source"] = api.metadata()
+        identify(take, "source", result, modules)
         take.comparisons.clear()
         take.invalidate()
         take.analysis = result
         if result.transcribe is None:
-            warning = next(w.message for w in result.warnings if w.stage == "transcribe")
-            return "", gr.skip(), warning
+            return "", gr.skip(), "ASR unavailable. Check prism.content.fetch and local models."
         text = result.transcribe["text"]
         draft = gr.skip()
         if take.provenance == "none":
@@ -106,7 +107,17 @@ def analyse_take(path, take, reference, modules=CONTENT):
             take.provenance = "edited" if reference else "asr"
             if not reference:
                 draft = text
-        return text, draft, "Analysis complete." if text else "No speech recognized."
+        return (
+            text,
+            draft,
+            (
+                "Some measurements are unavailable."
+                if result.warnings
+                else "Analysis complete."
+                if text
+                else "No speech recognized."
+            ),
+        )
 
 
 def view(take, message=None):
@@ -121,7 +132,7 @@ def view(take, message=None):
         message or label,
         evidence.comparison(take),
         gr.update(interactive=valid and bool(normalize(take.draft))),
-        gr.update(interactive=valid and not take.pending),
+        gr.update(interactive=valid and not take.pending and not take.jobs),
         scope,
         "",
     )
@@ -158,16 +169,133 @@ def settings_changed(take, token, key):
     with _guard:
         if token != take.run_id:
             return (gr.skip(),) * 7
-        take.variants.pop(key, None)
-        take.models.pop(key, None)
-        take.timings.pop(key, None)
-        take.comparisons.clear()
-        take.invalidate()
+        discard(take, key)
         return None, *view(take)
 
 
 def download(take, token, text):
     with _guard:
-        if token != take.run_id or take.source is None or take.pending or text != take.draft:
+        if (
+            token != take.run_id
+            or take.source is None
+            or take.pending
+            or take.jobs
+            or text != take.draft
+        ):
             return ""
         return evidence.link(*report.build_zip(take))
+
+
+def identify(take, key, result, modules):
+    meta = {}
+    if result.transcribe and modules.transcribe is api.transcribe:
+        meta = api.metadata()
+    models = {}
+    if result.speaker and modules.speaker is CONTENT.speaker:
+        models["speaker"] = dict(
+            model=fetch.MODEL, revision=fetch.REVISION, sha256=fetch.SHA256
+        )
+    if result.style and modules.style is CONTENT.style:
+        models["style"] = dict(
+            prosody="WORLD",
+            emotion="style_encoder_lambda0.1.pt" if result.style["emotion"] else None,
+        )
+    if result.estimate and modules.estimate is CONTENT.estimate:
+        models["room"] = dict(model="room_rf.joblib", sha256=room_hash())
+    take.models[key] = dict(meta, analyzers=models)
+    take.timings[key] = sum(result.stages.values())
+
+
+@cache
+def room_hash():
+    return json.loads((config.model_cache("acoustics") / "model/model.json").read_text())[
+        "sha256"
+    ]
+
+
+def start_analysis(take, token):
+    with _guard:
+        if token != take.run_id or take.source is None or take.pending:
+            return "", READY if take.source is None else gr.skip(), gr.skip()
+        take.invalidate()
+        return token, "Analysing speech…", ""
+
+
+def begin(take, token, *values):
+    with _guard:
+        if token != take.run_id or take.source is None or not take.analysis or take.pending:
+            return "", "Analyse the source first.", gr.skip(), gr.skip(), *view(take)
+        ticket = uuid4().hex
+        for key, i in (("A", 0), ("B", 4)):
+            settings = Settings(*values[i : i + 4])
+            discard(take, key)
+            take.jobs[key] = (token, ticket, settings)
+        return ticket, "Generating variants…", None, None, *view(take)
+
+
+def finish(take, ticket, modules=CONTENT):
+    for key in "AB":
+        with _guard:
+            job = take.jobs.get(key)
+            if not job or job[1] != ticket:
+                continue
+            run, _, settings = job
+            source = take.source
+            pitch = (take.analysis.style or {}).get("f0_hz")
+        if settings.semitones and not pitch:
+            variant = Variant(
+                settings, warnings=[ProcessingWarning("modify", "Pitch unavailable")]
+            )
+        else:
+            try:
+                variant = generate(source, settings, modules, controlled=True)
+            except Exception as error:
+                logging.getLogger(__name__).error(
+                    "Variant %s failed (%s)", key, type(error).__name__
+                )
+                variant = Variant(
+                    settings, warnings=[ProcessingWarning("generation", "Edit failed")]
+                )
+        with _guard:
+            if take.jobs.get(key) != job:
+                continue
+            if take.publish(run, key, variant) and variant.measured:
+                identify(take, key, variant.measured, modules)
+    with _guard:
+        outputs = []
+        for key in "AB":
+            job = take.jobs.get(key)
+            if not job or job[1] != ticket:
+                outputs.append(gr.skip())
+                continue
+            del take.jobs[key]
+            audio = take.recording(key)[0]
+            outputs.append(report.wav_bytes(audio) if audio is not None else None)
+        if all(isinstance(o, dict) for o in outputs):
+            return (gr.skip(),) * 9
+        warnings = [
+            f"{k} · {', '.join(report.stage_warnings(take, k))}"
+            for k in "AB"
+            if report.stage_warnings(take, k)
+        ]
+        count = sum(take.recording(k)[0] is not None for k in "AB")
+        message = (
+            "Variants ready."
+            if count == 2
+            else "Partial results. Check settings and regenerate."
+        )
+        return *outputs, " ".join([message, *warnings]), *view(take)
+
+
+def discard(take, key):
+    take.jobs.pop(key, None)
+    take.variants.pop(key, None)
+    take.models.pop(key, None)
+    take.timings.pop(key, None)
+    take.comparisons.clear()
+    take.invalidate()
+
+
+def factors(take):
+    with _guard:
+        return evidence.factors(take.analysis)
