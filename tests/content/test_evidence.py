@@ -99,6 +99,37 @@ def test_pending(take):
     assert take.draft == "new draft" and take.transcript("source") == "late"
 
 
+def test_delayed_confirmation_and_removal(take):
+    old = take.run_id
+    draft = take.draft
+    take.replace(-take.source)
+    current = take.run_id
+    cb.edit(take, current, "current")
+    assert cb.confirm_reference(take, old, draft) == (gr.skip(),) * 6
+    assert take.draft == "current" and take.provenance == "edited"
+
+    def clear(x):
+        cb.load_source(None, take)
+        return {"text": "late"}
+
+    result = cb.analyse_take(take.path, take, "current", replace(cb.CONTENT, transcribe=clear))
+    assert result == (gr.skip(),) * 3
+    assert take.analysis is take.source is None and not take.pending
+    assert not cb.download(take, current, "current")
+
+
+def test_number_evidence(take):
+    pytest.importorskip("jiwer")
+    take.analysis.transcribe = {"text": "Six six six six"}
+    cb.confirm_reference(take, take.run_id, "6")
+    html = evidence.comparison(take)
+    with ZipFile(BytesIO(report.build_zip(take)[1])) as archive:
+        r = json.loads(archive.read("report.json"))["clips"]["source"]["evaluation"]
+    assert r == take.evaluations()["source"]
+    assert r["wer"] == 4 and "WER 400.00%" in html
+    assert r["number_wer"] == 3 and "Number-normalized WER 300.00%" in html
+
+
 def test_escape():
     hostile = '<script>alert("x")</script>'
     for op in ["equal", "substitute", "insert", "delete"]:

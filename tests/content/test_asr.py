@@ -92,6 +92,8 @@ def test_cache(monkeypatch, tmp_path, one_second):
 
 def test_validate_before_loading(model, long, one_second):
     for x in (
+        np.empty(0, dtype=np.float32),
+        np.zeros(320001, dtype=np.float32),
         long,
         long[:320001],
         one_second[::2],

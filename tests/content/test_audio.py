@@ -8,6 +8,7 @@ from prism.content.audio import load_wav
 @pytest.mark.parametrize(
     "rate,channels,seconds,subtype",
     [
+        (8000, 2, 1, "PCM_16"),
         (48000, 2, 5, "PCM_16"),
         (44100, 1, 1, "PCM_24"),
         (44100, 2, 10, "PCM_32"),
@@ -44,6 +45,7 @@ def test_peak(tmp_path, peak):
         (np.inf, 16000),
         (0.2, 0),
         (0.2, 15999),
+        (0.2, 160001),
         (0.2, 176000),
     ],
 )
@@ -51,6 +53,19 @@ def test_reject(tmp_path, value, size):
     path = tmp_path / "a.wav"
     sf.write(path, np.full(size, value, dtype=float), 16000, subtype="FLOAT")
     with pytest.raises(ValueError):
+        load_wav(path)
+
+
+def test_downmix_and_threshold(tmp_path, one_second):
+    path = tmp_path / "stereo.wav"
+    sf.write(path, np.column_stack((one_second, -one_second)), 16000, subtype="FLOAT")
+    with pytest.raises(ValueError, match="below -55 dBFS"):
+        load_wav(path)
+    x = np.full(16000, 10 ** (-54.999 / 20), dtype=np.float32)
+    sf.write(path, x, 16000, subtype="FLOAT")
+    np.testing.assert_array_equal(load_wav(path), x)
+    sf.write(path, x, 16000, format="FLAC")
+    with pytest.raises(ValueError, match="Choose a WAV"):
         load_wav(path)
 
 
