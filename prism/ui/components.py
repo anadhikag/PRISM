@@ -22,6 +22,13 @@ def factor(title, accent, labels):
     )
 
 
+def snr_state(noise):
+    active = noise in ("traffic", "forest")
+    return gr.update(
+        interactive=active, label="SNR · dB" if active else "SNR · inactive (no noise)"
+    )
+
+
 def variant(index):
     room, noise, snr, pitch = callbacks.reset(index)
     letter = "AB"[index]
@@ -48,8 +55,8 @@ def variant(index):
             *config.SNR_RANGE,
             value=snr,
             step=1,
-            label="SNR · dB (inactive without noise)",
-            interactive=True,
+            label="SNR · inactive (no noise)",
+            interactive=False,
         )
         p = gr.Slider(
             *config.PITCH_RANGE,
@@ -57,6 +64,9 @@ def variant(index):
             step=0.5,
             label="Pitch · semitones",
             interactive=True,
+        )
+        n.change(
+            snr_state, n, s, queue=False, show_progress="hidden", trigger_mode="always_last"
         )
         controls = [r, n, s, p]
         return controls, button

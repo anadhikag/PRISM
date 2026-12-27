@@ -190,3 +190,83 @@ def test_modes(one_second, a, b, mode):
     for k, s in zip("AB", (a, b), strict=True):
         t.publish(t.run_id, k, generate(t.source, s, ops, controlled=True))
     assert t.mode()["mode"] == mode
+
+
+def test_export_replacement(one_second, monkeypatch):
+    t = ready(one_second)
+    cb.finish(t, submit(t), ops)
+    token = t.run_id
+    first = cb.download(t, token, t.draft)
+    assert first and first != cb.download(t, token, t.draft)
+    build = report.build_zip
+
+    def replace_during_export(snapshot):
+        t.replace(-one_second)
+        assert snapshot.run_id == token and len(snapshot.variants) == 2
+        return build(snapshot)
+
+    monkeypatch.setattr(report, "build_zip", replace_during_export)
+    assert not cb.download(t, token, t.draft)
+    assert not t.variants and t.analysis is None
+
+
+@pytest.mark.parametrize("noise", ["traffic", "forest"])
+def test_missing_assets(tmp_path, monkeypatch, one_second, noise):
+    import config
+    from prism.acoustics import assets
+
+    monkeypatch.setattr(config, "CACHE", tmp_path / "empty")
+    monkeypatch.setattr(assets, "BUNDLED", tmp_path / "absent")
+    monkeypatch.setattr(api, "_model", None)
+    monkeypatch.setattr(voice, "_ecapa", None)
+    monkeypatch.setattr(voice, "_style_model", None)
+    monkeypatch.setattr(voice.prosody, "pitch", lambda x: (np.ones(100) * 200, None))
+    modules = replace(cb.CONTENT, modify=d.modify)
+    t = ready(one_second, modules)
+    assert t.analysis.style["emotion"] is None and t.analysis.style["f0_hz"] == 200
+    assert t.analysis.speaker is t.analysis.estimate is t.analysis.transcribe is None
+    assert {w.stage for w in t.analysis.warnings} == {"transcribe", "speaker", "estimate"}
+    ticket = submit(t, ("bedroom", noise, 15, 0, *cb.reset(1)))
+    a, b, feedback, *_ = cb.finish(t, ticket, modules)
+    assert a is None and b and f"check {noise} recording" in feedback
+    assert "experimental emotion unavailable" in feedback
+    assert t.recording("B")[1].style["f0_hz"] == 200
+
+
+@pytest.mark.parametrize("samples", [0, 176000])
+def test_rejected_upload_clears_previous(tmp_path, one_second, samples):
+    path = tmp_path / "bad.wav"
+    path.write_bytes(report.wav_bytes(np.tile(one_second, 11)) if samples else b"invalid")
+    t = ready(one_second)
+    old = t.run_id
+    result = cb.load_source(str(path), t)
+    assert result[0] is None and ("seconds" if samples else "Cannot read") in result[2]
+    assert t.run_id != old and t.analysis is t.source is None
+
+
+def test_replacement_can_queue_while_obsolete_work_drains():
+    from prism.ui.layout import build
+
+    heavy = [fn for fn in build().fns.values() if fn.fn in (cb.analyse_take, cb.finish)]
+    assert len(heavy) == 2
+    for fn in heavy:
+        assert fn.trigger_mode == "multiple"
+        assert fn.concurrency_id == "cpu" and fn.concurrency_limit == 1
+
+
+def test_repeat_wav_starts_fresh_take(tmp_path, one_second):
+    from prism.ui.layout import build
+
+    path = str(tmp_path / "repeat.wav")
+    with open(path, "wb") as stream:
+        stream.write(report.wav_bytes(one_second))
+    accept = next(fn.fn for fn in build().fns.values() if fn.name == "replace_wav")
+    t = cb.Take()
+    accept(path, t)
+    old = t.run_id
+    cb.analyse_take(old, t, "", ops)
+    ticket = submit(t)
+    result = accept(path, t)
+    assert result[0] == path and result[3] == cb.PENDING
+    assert old != t.run_id and t.analysis is None and not t.jobs and not t.draft
+    assert cb.finish(t, ticket, ops) == (gr.skip(),) * 9

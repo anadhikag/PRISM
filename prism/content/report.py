@@ -129,7 +129,7 @@ def clip_record(session, key, evaluation, archive):
 
 
 def build_zip(session: ContentSession):
-    """Caller holds the session guard throughout serialization. No disk-backed exports."""
+    """Serialize a stable session snapshot. No disk-backed exports."""
     if session.source is None or session.pending or session.jobs:
         raise ValueError("A stable source is required")
     evaluations = session.evaluations()

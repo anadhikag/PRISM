@@ -2,7 +2,7 @@
 
 import json
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 from pathlib import Path
 from threading import Lock
@@ -183,7 +183,19 @@ def download(take, token, text):
             or text != take.draft
         ):
             return ""
-        return evidence.link(*report.build_zip(take))
+        # Arrays and completed measurements are replaced, never mutated in place.
+        version = take.version
+        snapshot = replace(
+            take,
+            variants=take.variants.copy(),
+            comparisons=take.comparisons.copy(),
+            jobs={},
+            models=take.models.copy(),
+            timings=take.timings.copy(),
+        )
+    link = evidence.link(*report.build_zip(snapshot))
+    with _guard:
+        return link if take.run_id == token and take.version == version else ""
 
 
 def identify(take, key, result, modules):

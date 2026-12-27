@@ -33,7 +33,7 @@ def build():
                 buttons=[],
                 scale=4,
             )
-            with gr.Column(min_width=185):
+            with gr.Column(min_width=185, elem_id="source-actions"):
                 analyse = gr.Button("Analyse", variant="primary")
                 replace = gr.UploadButton("Replace WAV", file_types=[".wav"])
                 clear = gr.Button("Clear source")
@@ -89,34 +89,83 @@ def build():
             with gr.Row():
                 export = gr.Button("Prepare evidence ZIP", interactive=False)
                 link = gr.HTML("", elem_id="download")
-        replace.upload(lambda path: path, replace, source, queue=False)
-        clear.click(lambda: None, outputs=source, queue=False)
         take = gr.State(cb.Take())
         token = gr.Textbox(visible=False)
         details = [state, scores, confirm, export, scope, link]
         fast = dict(queue=False, show_progress="hidden")
-        heavy = dict(concurrency_id="cpu", concurrency_limit=1, show_progress="hidden")
+        # A replacement can submit while an obsolete job drains. Gradio's default
+        # "once" silently drops that chained event. Keep execution serialized.
+        heavy = dict(
+            concurrency_id="cpu",
+            concurrency_limit=1,
+            trigger_mode="multiple",
+            show_progress="hidden",
+        )
+
+        def enable():
+            return gr.update(interactive=True)
+
+        def start(session, run):
+            return *cb.start_analysis(session, run), gr.update(interactive=False)
+
+        def submit(session, run, *values):
+            return *cb.begin(session, run, *values), gr.update(interactive=False)
 
         def load(path, session):
             values = cb.load_source(path, session)
-            return *values, *cb.factors(session), ""
+            return *values, *cb.factors(session), "", enable(), enable()
 
-        source.change(
-            load,
-            [source, take],
-            [original, reference, status, a, b, raw, token, *details, *factors, feedback],
+        # A repeat upload can resolve to the same Gradio cache URL. Accept it
+        # directly instead of relying on a programmatic value change.
+        source_outputs = [
+            original,
+            reference,
+            status,
+            a,
+            b,
+            raw,
+            token,
+            *details,
+            *factors,
+            feedback,
+            analyse,
+            generate,
+        ]
+        source.input(load, [source, take], source_outputs, trigger_mode="multiple", **fast)
+
+        def replace_wav(path, session):
+            return path, *load(path, session)
+
+        replace.upload(
+            replace_wav,
+            [replace, take],
+            [source, *source_outputs],
             trigger_mode="multiple",
             **fast,
+        ).then(
+            # Browsers suppress change when the same local file remains selected.
+            fn=None,
+            js="""() => {
+                const picker = document.querySelector('#source-actions input[type=file]');
+                if (picker) picker.value = '';
+            }""",
+            **fast,
+        )
+        clear.click(
+            lambda session: replace_wav(None, session), take, [source, *source_outputs], **fast
         )
         analysis_id = gr.Textbox(visible=False)
-        analyse.click(
-            cb.start_analysis, [take, token], [analysis_id, status, link], **fast
-        ).then(
+        analyse.click(start, [take, token], [analysis_id, status, link, analyse], **fast).then(
             cb.analyse_take,
             [analysis_id, take, reference],
             [raw, reference, status],
             **heavy,
-        ).then(lambda t: (*cb.refresh(t), *cb.factors(t)), take, [*details, *factors], **fast)
+        ).then(
+            lambda t: (*cb.refresh(t), *cb.factors(t), gr.update(interactive=not t.pending)),
+            take,
+            [*details, *factors, analyse],
+            **fast,
+        )
         inputs = [take, token, reference]
         reference.input(cb.edit, inputs, details, trigger_mode="always_last", **fast)
         confirm.click(cb.confirm_reference, inputs, details, **fast)
@@ -147,6 +196,11 @@ def build():
             reset.click(restore, [take, token], [*fields, *targets], **fast)
         ticket = gr.Textbox(visible=False)
         generate.click(
-            cb.begin, [take, token, *fields_all], [ticket, feedback, a, b, *details], **fast
-        ).then(cb.finish, [take, ticket], [a, b, feedback, *details], **heavy)
+            submit,
+            [take, token, *fields_all],
+            [ticket, feedback, a, b, *details, generate],
+            **fast,
+        ).then(cb.finish, [take, ticket], [a, b, feedback, *details], **heavy).then(
+            lambda t: gr.update(interactive=not t.jobs), take, generate, **fast
+        )
     return demo
