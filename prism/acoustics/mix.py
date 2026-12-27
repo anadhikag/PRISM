@@ -26,18 +26,19 @@ def segment(track: np.ndarray, length: int, seed: int) -> np.ndarray:
     wet length) does not change which part of the noise recording gets used.
     """
     rng = np.random.default_rng(seed % 2**64)
-    loop = np.roll(track.astype(np.float64), -int(rng.integers(track.size)))
-    if length <= loop.size:
-        return loop[:length].copy()
+    samples = track.astype(np.float64)
     fade = round(CROSSFADE_S * config.SAMPLE_RATE)
-    if loop.size < 4 * fade:
-        raise ValueError("Noise track is too short to loop")
-    ramp = np.sin(np.linspace(0, np.pi / 2, fade)) ** 2  # equal gain: ramp + reverse == 1
-    out = loop.copy()
-    while out.size < length:
-        joined = out[-fade:] * ramp[::-1] + loop[:fade] * ramp
-        out = np.concatenate((out[:-fade], joined, loop[fade:]))
-    return out[:length]
+    if samples.size < 4 * fade:
+        if length > samples.size:
+            raise ValueError("Noise track is too short to loop")
+    elif samples.size <= config.PROCESSED_MAX_S * config.SAMPLE_RATE:
+        # Join the physical end to the beginning before choosing a seeded phase.
+        # Long playback assets retain their original seeded cuts.
+        ramp = np.sin(np.linspace(0, np.pi / 2, fade)) ** 2
+        seam = samples[-fade:] * ramp[::-1] + samples[:fade] * ramp
+        samples = np.concatenate((seam, samples[fade:-fade]))
+    start = rng.integers(samples.size)
+    return samples[(start + np.arange(length)) % samples.size]
 
 
 def add_noise(wet: np.ndarray, noise: np.ndarray, snr_db: float, reference: int) -> np.ndarray:

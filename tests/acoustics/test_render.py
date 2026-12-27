@@ -110,3 +110,21 @@ def test_rejects(noise_cache, ten_seconds):
     (noise_cache / "val/forest.wav").unlink()
     with pytest.raises(ValueError):
         assets.import_noise(noise_cache)
+
+
+def test_loop_prefix_and_seam():
+    # A ramp has a unit discontinuity if the physical file wraps without fading.
+    track = np.linspace(0, 1, 4000)
+    original = track.copy()
+    out = mix.segment(track, 20000, 42)
+    for length in (1, 3199, 3200, 3600, 3999, 4000, 4001, 7200, 10401, 20000):
+        np.testing.assert_array_equal(mix.segment(track, length, 42), out[:length])
+    assert not np.array_equal(out, mix.segment(track, len(out), 43))
+    assert np.abs(np.diff(out)).max() < 0.003
+    np.testing.assert_array_equal(track, original)
+
+
+def test_long_track_keeps_seeded_cut():
+    track = np.arange(config.PROCESSED_MAX_S * config.SAMPLE_RATE + 1)
+    start = np.random.default_rng(42).integers(track.size)
+    np.testing.assert_array_equal(mix.segment(track, 16000, 42), track[start : start + 16000])
