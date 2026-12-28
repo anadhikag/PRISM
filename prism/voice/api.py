@@ -1,5 +1,6 @@
 """Member 2 • Offline voice operations."""
 
+import io
 import json
 from threading import Lock
 
@@ -8,10 +9,11 @@ import numpy as np
 import config as c
 import contracts as ct
 
-from . import fetch, prosody
+from . import emotion_bundle, fetch, prosody
 
 _ecapa = None
 _style_model = None
+_style_key = None
 _ecapa_lock = Lock()
 _style_lock = Lock()
 
@@ -69,27 +71,34 @@ def speaker(x: ct.Waveform) -> ct.Speaker:
 
 
 def _load_style_model():
-    global _style_model
+    global _style_model, _style_key
     with _style_lock:
-        if _style_model is not None:
-            return _style_model
-        folder = c.model_cache("voice") / "style"
-        checkpoint = folder / "style_encoder_lambda0.1.pt"
-        preprocessor_file = folder / "preprocessor.npz"
-        labels_file = folder / "label_order.json"
-        if not all(p.is_file() for p in (checkpoint, preprocessor_file, labels_file)):
+        folder, lam, pins = emotion_bundle.selection()
+        checkpoint = f"style_encoder_lambda{lam}.pt"
+        names = (checkpoint, "preprocessor.npz", "label_order.json")
+        try:
+            raw = [
+                emotion_bundle.verified((folder / name).read_bytes(), pins[name])
+                for name in names
+            ]
+        except FileNotFoundError:
             return None
-
+        if _style_model is not None and _style_key == (folder, lam):
+            return _style_model
         import torch
 
         from . import train
 
-        labels = json.loads(labels_file.read_text(encoding="utf-8"))
+        weights, preprocessor_file, labels_file = raw
+        labels = json.loads(labels_file)
         if labels != train.EMOTION_LABELS:
             raise ValueError("Unexpected emotion label order")
-        preprocessor = train.FeaturePreprocessor.load(preprocessor_file)
+        preprocessor = train.FeaturePreprocessor.load(io.BytesIO(preprocessor_file))
         model = train._build_style_encoder("cpu")
-        model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
+        model.load_state_dict(
+            torch.load(io.BytesIO(weights), map_location="cpu", weights_only=True)
+        )
+        _style_key = (folder, lam)
         _style_model = (model.eval(), preprocessor, labels)
         return _style_model
 

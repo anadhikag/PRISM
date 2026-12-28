@@ -281,7 +281,7 @@ class FeaturePreprocessor:
     def load(cls, path: Path) -> "FeaturePreprocessor":
         import numpy as np
 
-        data = np.load(path)
+        data = np.load(path, allow_pickle=False)
         pre = cls()
         pre.medians = data["medians"]
         pre.means = data["means"]

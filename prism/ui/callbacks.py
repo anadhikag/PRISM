@@ -17,7 +17,7 @@ from prism.content.audio import load_wav
 from prism.content.scoring import normalize
 from prism.content.session import ContentSession
 from prism.ui import evidence
-from prism.voice import fetch
+from prism.voice import emotion_bundle, fetch
 
 DEFAULTS = (Settings(room="bedroom"), Settings(room="cathedral"))
 READY = "Choose a WAV or record a take to start."
@@ -210,7 +210,10 @@ def identify(take, key, result, modules):
     if result.style and modules.style is CONTENT.style:
         models["style"] = dict(
             prosody="WORLD",
-            emotion="style_encoder_lambda0.1.pt" if result.style["emotion"] else None,
+            emotion=emotion_bundle.metadata()["checkpoint"]
+            if result.style["emotion"]
+            else None,
+            provenance=emotion_bundle.metadata() if result.style["emotion"] else None,
         )
     if result.estimate and modules.estimate is CONTENT.estimate:
         models["room"] = dict(model="room_rf.joblib", sha256=room_hash())
