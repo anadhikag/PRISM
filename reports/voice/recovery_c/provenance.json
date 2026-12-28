@@ -1,0 +1,93 @@
+{
+  "metadata": {
+    "archive_sha256": "5d208e01632cc3e5242106fa2af3273e6dc5239fb8143131979ac74c4aa40657",
+    "schema": "world10-v1",
+    "augmentation": "gaussian-rms-v2",
+    "dataset_config": "983a30e5f55f5f43e642665878a280a76b898c644a2b605b2a2aa687c64034f7",
+    "augmentation_config": "b340839a73d95a48406b46075f39f00ab3805a8e371875dcf73a50e647b986ac",
+    "source": {
+      "recovery_data.py": "b0c1fb9ee185550bef533d2e6360a9e5612ea39789a23ec7555db4b1c9acd20b",
+      "train.py": "54920d51b5632553b50601522a9b42a72debbf420a040ff74336be7cb35cf7c9",
+      "prosody.py": "9decb9a230b8492101c03c1e2a88829aeebcf17b7bf20d5a1266e4ffac4065f9",
+      "config.py": "76501ff7f06ac7bd8b79eee28702da8d6186943c112ed7098d0d984451573d98"
+    },
+    "versions": {
+      "numpy": "2.2.6",
+      "scipy": "1.15.3",
+      "soundfile": "0.13.1",
+      "pyworld": "0.3.5"
+    },
+    "git_revision": "1c7da824759c4daad8fe7807b3de25851ce76dfb",
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "smoke": false,
+    "python": "3.11.13 (main, Sep 18 2025, 19:46:39) [Clang 20.1.4 ]",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "cpu": "x86_64",
+    "torch_threads": 1,
+    "device": "cpu",
+    "dependencies": {
+      "torch": "2.8.0+cpu",
+      "scikit-learn": "1.7.2",
+      "joblib": "1.6.0",
+      "threadpoolctl": "3.8.0"
+    },
+    "manifest_sha256": "89b4e161c9a466377a83fbf072f0a98c7d921ccea53657f775c0de7b8a9927cd",
+    "decays": [
+      0.35,
+      1.8
+    ],
+    "selection": "earliest maximum dry validation macro-F1",
+    "seed42_installer_verified": true,
+    "training_seconds": 11.476514542000132
+  },
+  "zip_sha256": "492fa806f3c3acf15022939c2cb9961648545a31d9f1cc3a039b06b8f5a15b1e",
+  "sha256": {
+    "metadata.json": "171bf68c77b4882b6ccaa2fe7dec65470442ba1abec572e7dddc8849911f1888",
+    "manifest.json": "1423606e4049fde392a0646dcfbc1f560033a7cd7cd1db7c778dc699d81384fe",
+    "distributions.json": "007daec487a3a88843037a1e90327ed8e07e0d24bb9e3d618e4c04244b368b2e",
+    "balance.json": "2dcc96b7acb258d8132db4d24e5e803dcaec2368a6de286fbff2393521e38c23",
+    "summary.json": "ca94172c92667fb2b3a3b8b9d890fbaf3f847d44d42e4ff51ae0e30332d88038",
+    "changes.csv": "e70c20880b3c6342d6f3ab241a2704d6dd4be20883e8973db429b0dc90a72f71",
+    "scores.csv": "323af4a9eeb237dab31cea98a1d9e0a9ecc5ec0160f67303fe8023ae0a40139f",
+    "curves.png": "badfddd35531d76764067a1cc12c4e91c3948e334f26750fb952ca04e15d8ba7",
+    "confusion.png": "3581ac7002dfd99b78405c7112994d28b34bd42c03749aa8ecc2178ddd6c53d0",
+    "plot_version.json": "3da2eb22bd904db511281c5f93cf89b8ee64e77eb28c3e304bba8d8a1954a14b",
+    "42/style_encoder_lambda0.0.pt": "e6f68b27fee21d65b4659f4ee3b6dc9d03aa5aa69c0300c6780092ae0a0f2602",
+    "42/style_encoder_lambda0.1.pt": "eed28c33ea1a472cc487c2beb9f7b17ee3b2b9deab9858543565f6167fee6f8c",
+    "42/preprocessor.npz": "a6e19557e20e5acad3804ced5712b94b561b1053ec7211f7d9c2e364d7177471",
+    "42/label_order.json": "e45bdc4daebb239932aa6ad75b9ba9e2f4d41e248c3f16fa0ed40034803cb6bb",
+    "42/splits.json": "9bbf79b1401be9c77b52ade870a06b2e868ee4b4fed55cee73a4315eb2ceda78",
+    "42/style_encoder_lambda0.0_config.json": "664886ce37f5a6437862db838f64961e1f47e0ed8541a8036bc22c99785b7d5f",
+    "42/style_encoder_lambda0.0_metrics.json": "2c3cf774ff5c571c5b905fb159dd76c64ecfc54b28f5f0fa5c2651ad3eb2d62a",
+    "42/style_encoder_lambda0.0_validation.npy": "e3e5c1f1b3c888cb06061d469e007f4dbe1d12ea0715efc6781dafc0d7f86002",
+    "42/style_encoder_lambda0.1_config.json": "bdb2f655cb6698e680ebeca7f9f1025f4dc1058020f72efcc28752427b7fb644",
+    "42/style_encoder_lambda0.1_metrics.json": "3de4ed05f5850803ec3e9ccdf2971fb6924a7808bc09d6e6bacf321854af7d93",
+    "42/style_encoder_lambda0.1_validation.npy": "cfbf58b2a7191674bb246e89ca53b22f94a2d7080db35e3271156df2b633cd15",
+    "123/style_encoder_lambda0.0.pt": "90fcfd0e9119895039c86eaf356e7590336e8f814650e55e21ac70228ecbe9ce",
+    "123/style_encoder_lambda0.1.pt": "b893cdfaf3d973018dc9a63d4115a4f97208fd2bb6c14df99ebae92ed878c811",
+    "123/preprocessor.npz": "a6e19557e20e5acad3804ced5712b94b561b1053ec7211f7d9c2e364d7177471",
+    "123/label_order.json": "e45bdc4daebb239932aa6ad75b9ba9e2f4d41e248c3f16fa0ed40034803cb6bb",
+    "123/splits.json": "9bbf79b1401be9c77b52ade870a06b2e868ee4b4fed55cee73a4315eb2ceda78",
+    "123/style_encoder_lambda0.0_config.json": "c5291c65fc56bf592e0d50217824132d74f14ba10f22ba16cef0bfefe03efe53",
+    "123/style_encoder_lambda0.0_metrics.json": "b355fb07168690949fd77362594aa93f2da8090cd96efbd8d7f31e928f34e9b3",
+    "123/style_encoder_lambda0.0_validation.npy": "59afba40770fa9af109e9498e792e0e0475f6ffe9612e12b3e867182745e8752",
+    "123/style_encoder_lambda0.1_config.json": "586e725f5881af4cb00cf64ead34219ffaac3cd0df6b4cb589ab904488a50350",
+    "123/style_encoder_lambda0.1_metrics.json": "7977ba6e625239e4395fda5cfd6e268dbf5aa4d86d371166ea46204b4db46e92",
+    "123/style_encoder_lambda0.1_validation.npy": "e23f165d1e78f1f940f1417bfb7d8d369be8c1989c9ace3ebf8bd6d4aee236e4",
+    "2026/style_encoder_lambda0.0.pt": "df1178a6286abcdb0d4b991aa7396a2273e5bd2e679874325c0cc390cb86a153",
+    "2026/style_encoder_lambda0.1.pt": "ba7984fcdab5d3dbfae11fa1e060c836fec0fbac9b99340377a26fdc0d02c187",
+    "2026/preprocessor.npz": "a6e19557e20e5acad3804ced5712b94b561b1053ec7211f7d9c2e364d7177471",
+    "2026/label_order.json": "e45bdc4daebb239932aa6ad75b9ba9e2f4d41e248c3f16fa0ed40034803cb6bb",
+    "2026/splits.json": "9bbf79b1401be9c77b52ade870a06b2e868ee4b4fed55cee73a4315eb2ceda78",
+    "2026/style_encoder_lambda0.0_config.json": "b34377e2aae8654dd8de991c57741bfc1589a703dc8a3f56c94e47857aebafd9",
+    "2026/style_encoder_lambda0.0_metrics.json": "9ddd8ad946c17de3b0b77d85733bb8bb72ac095fe7f4114112e4d1a9f12a82c1",
+    "2026/style_encoder_lambda0.0_validation.npy": "081989c289cf21ee1d18df08b587da97313fa78cf5508a10cf284cd149c59805",
+    "2026/style_encoder_lambda0.1_config.json": "cf5f66fad44814bec5f053bea2276c4f3c1a58b8695b16e3545fcc4daed05d58",
+    "2026/style_encoder_lambda0.1_metrics.json": "0765423cb85c3fb7deb45fc1841f2f93c70857dcbfc71960a373ff9314b97aa0",
+    "2026/style_encoder_lambda0.1_validation.npy": "3ddd8c4280447d4d9e035f09059c3254c224c531a9cb2787210bd8b82292f3c8"
+  }
+}
