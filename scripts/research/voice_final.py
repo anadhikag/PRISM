@@ -17,6 +17,10 @@ FROZEN_EXPORT_SHA256 = "492fa806f3c3acf15022939c2cb9961648545a31d9f1cc3a039b06b8
 
 def transfer(x, r):
     room = {0.35: "bedroom", 1.8: "cathedral"}[r["decay"]]
+    # Use production ingestion's common peak gain only for resampling overshoot.
+    peak = np.abs(x).max()
+    if peak > 1:
+        x = x / peak
     return rooms.render(np.ascontiguousarray(x, dtype=np.float32), room=room, seed=r["seed"])[
         : len(x)
     ]
@@ -26,6 +30,8 @@ def features(z, r, folder):
     path = folder / (r["uid"] + ".json")
     if not path.exists():
         x, _ = train._load_audio_mono_16k(io.BytesIO(z.read(r["member"])))
+        if np.abs(x).max() > 1:
+            f.save(folder.parent / "overshoot" / path.name, True)
         views = list(data.pair(x, r["decay"], r["seed"])) + [transfer(x, r)]
         raw = np.stack([train.extract_style_features(v) for v in views])
         f.require(np.isfinite(raw[:, 4:]).all() and not np.isinf(raw).any())

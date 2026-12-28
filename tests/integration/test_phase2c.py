@@ -53,3 +53,12 @@ def test_truth_and_freeze():
     scores = s.summarize(rows)["quiet"]
     assert scores["original"]["macro_f1"] == 1
     assert scores["corrected"]["macro_f1"] == pytest.approx(0.1)
+
+
+def test_transfer_resampling_overshoot():
+    x = np.linspace(-1.01, 1.02, 16000, dtype=np.float32)
+    before = x.copy()
+    result = v.transfer(x, dict(seed=45, decay=0.35))
+    expected = s.api.render(x / np.abs(x).max(), room="bedroom", seed=45)
+    np.testing.assert_array_equal(result, expected[: len(x)])
+    np.testing.assert_array_equal(x, before)

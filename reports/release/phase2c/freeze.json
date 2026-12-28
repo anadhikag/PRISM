@@ -49,7 +49,7 @@
     "scripts/research/source_bundle.py": "a991f41632b5fc19bd7918ac1a56c16596feb505a7b63b610521cf84e595a743",
     "scripts/research/speech_final.py": "9b6f476e41f704f49b91bb5b2d001afd81cc186d1e0fbfa64ad39cc80bc3074c",
     "scripts/research/verify_c.py": "1010bc95b0c0fb806fd1b9ab4b7fe9a90b5e70fcebed5915b52f5511fe1c0aed",
-    "scripts/research/voice_final.py": "bc7e0a929c5323ffc34a7d3b8ee7bb38314498694d091cda4b0ebc495f8b7ddb"
+    "scripts/research/voice_final.py": "1362cf60e8bba6b61060f006844635388f77afa4b1696350d23c947afc31afe9"
   },
   "python": "3.11.18",
   "packages": {
