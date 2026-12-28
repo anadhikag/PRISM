@@ -1,0 +1,288 @@
+{
+  "base": "b2f05ecf826fed0539b6e0b19ed7b27e6da677e6",
+  "source": {
+    "config.py": "76501ff7f06ac7bd8b79eee28702da8d6186943c112ed7098d0d984451573d98",
+    "contracts.py": "f62e5d1d1dcf688d4fc112fa596d0950bc5e5ef494f3abf4cc2b843a113c8089",
+    "prism/__init__.py": "f045238381a9ac9cff11ae516591b9ea411f21fa3548537971d32b5ff15b13b2",
+    "prism/acoustics/__init__.py": "86f75f371730da311095a701dbd48f23586130e75d58d8743dd33822712eab58",
+    "prism/acoustics/api.py": "57d808ee08b29a048c5641e4151bee944b27d948554a89c72ff9f330738210d1",
+    "prism/acoustics/assets.py": "f2695a1eb6ad415686f0624ac42e293d0caafb7c14d4e37916a107cc0d15ff99",
+    "prism/acoustics/controlled.py": "6301687c5b43ecb7139c2d6f5cc7a85914561c73497f9b57b35bfe7542f055aa",
+    "prism/acoustics/evaluate.py": "d6405790ad03d3dc99079e8353c38789ed12d635942884b20c64bbe85862ba76",
+    "prism/acoustics/features.py": "481a8f54ee59250c86ee3321f36fa2a12abec2bdb05de76082d6259210bc78dc",
+    "prism/acoustics/fetch.py": "8caf14306b5659bdd3d59289a720dc5114c117934f6a153c4609210a1c8fdc4b",
+    "prism/acoustics/mix.py": "8604b0a380bd1884896c3f04202ac3fd703d5ca6fa145fc9f72a3489e82fee77",
+    "prism/acoustics/model.py": "11766de66b8e28ffdee994c4bb9e6f043a44171c0c7d08968cf53135b077121f",
+    "prism/acoustics/prepare_noise.py": "1170d12d1b5ca4887afb4bf80bcb05d876936dcb0a3accd49a674819f0ce0d57",
+    "prism/acoustics/prepare_snsd.py": "d3df8bc4321aea4cd95c54295d9ac27046ba3ee7dba4bb9b72c3c5ecb36fbe65",
+    "prism/acoustics/rir.py": "9e6e772751cf3d0413cda606b0fee49483bd163ba53a9141a4793ad929ca5c53",
+    "prism/acoustics/smoke.py": "937ed0b6507aeaa96e290dbcd3430700b2b279496da8672615fc053e43fdb062",
+    "prism/acoustics/train.py": "2d6b4752181cabd57ca30db223d58980dd4dea23099b39670b7fcbc6a0659af7",
+    "prism/content/__init__.py": "d661b63306f6f44f786bccf04ee83525c1ada5d346c6f8f0d33a1cf54a5b4994",
+    "prism/content/api.py": "9abb2728f5acf547b73d2f742e9e261dda1616d516fe936c13421e81d7963674",
+    "prism/content/audio.py": "aee3fe7c60bb81c899a39e607f78ee954f60700ad230f72925c7e52dbb437410",
+    "prism/content/benchmark.py": "abeee9b23253d818f4c38f028d753acb51e091790fc1a082a9fa7782f886b8b3",
+    "prism/content/dataset.py": "e77150c34f2a217cf08928f865d0acfd629733bca3b8a29878d3938714adc8b5",
+    "prism/content/fetch.py": "3167b93e42715c1f5f2fabd38871659862b2301c5b48eb9f1186961feb87feca",
+    "prism/content/report.py": "e9f0de1505e8b8d6a67cde9814165a037d75e901a4629abbd7dc5e8d5195d04d",
+    "prism/content/scoring.py": "e067b0a6715fe461c539adc81a95a8eb2ec54a0cd7128e8bf671f4625e1b1201",
+    "prism/content/session.py": "837d71a8d46f4ccc729b57aa95747027fe0ad8969f54b0843760aeffb75a84cc",
+    "prism/content/smoke.py": "f6aa398e1aa0dae3b050b70c327fd208e5d85fff0c51e52f1f84c46257229fff",
+    "prism/ui/__init__.py": "a0e679e429262c0f35f9d7915fd98b5e0257d412106bc835e072220be5f25eac",
+    "prism/ui/callbacks.py": "e1ae1c45489476c5b9086a01faa75c3bf24929a9f7986cc2ab0dc322303deffd",
+    "prism/ui/components.py": "e79fd666f607aedfaf3dbc50ea2469694fa42e29d7c4effd90be8c69fd13b2b4",
+    "prism/ui/evidence.py": "841689f523e39c964073d5e08f5f7cbd6368b8e80c5132a088ef9f7fc05349d9",
+    "prism/ui/layout.py": "8f7f814549676555a877063cdad2a12746e84eecfc632f8aa8b8dcc54f70efbe",
+    "prism/ui/theme.py": "7efa43564e5c81749728489f1baa5be9784c7372ce29959356085d5697e272ea",
+    "prism/voice/__init__.py": "59e2a83e5df64c9b904efdd492c98bed37235fb01aa6a02417abb84b4ed0ad81",
+    "prism/voice/api.py": "578826f6aec45a8883cc50439607de22914ae61cc2841973ea21dea5c109edd6",
+    "prism/voice/emotion_bundle.py": "8f69982b35b51d8f5062b18407144faf4f2392b23317b6e5f41453e420946801",
+    "prism/voice/fetch.py": "80950d0058c39bccaebdfc63482e4e5ee51659b6f9a4978a385a55d2dfb86e8f",
+    "prism/voice/prosody.py": "9decb9a230b8492101c03c1e2a88829aeebcf17b7bf20d5a1266e4ffac4065f9",
+    "prism/voice/recovery.py": "d4c787d152f275a46878ba5baad395a8c07b690772f9473478b49ca3db1dc72b",
+    "prism/voice/recovery_data.py": "b0c1fb9ee185550bef533d2e6360a9e5612ea39789a23ec7555db4b1c9acd20b",
+    "prism/voice/recovery_fit.py": "b8539715a503aa3648aa8a7d77ddb720fdecab47420877fa242808dbbf5b5fae",
+    "prism/voice/recovery_metrics.py": "035c7688cc74b97374e161a9194cd057fda690ac2141f7976e44154b70f54c64",
+    "prism/voice/smoke.py": "a2cec29a6c4daed3d6e13b4b8fb9e7b012fc8020d9e3888cf2f076628a4b4f4c",
+    "prism/voice/train.py": "14ba8f3afb5a3e35ca47ec2959473961e2d8ba7ae9112535ed83ce2162fffa75",
+    "scripts/research/freeze.py": "e108300005cadccc3f11d83167a1f99a169318f6694f1c7b337cd9a5240705d4",
+    "scripts/research/source_bundle.py": "a991f41632b5fc19bd7918ac1a56c16596feb505a7b63b610521cf84e595a743",
+    "scripts/research/speech_final.py": "9b6f476e41f704f49b91bb5b2d001afd81cc186d1e0fbfa64ad39cc80bc3074c",
+    "scripts/research/verify_c.py": "1010bc95b0c0fb806fd1b9ab4b7fe9a90b5e70fcebed5915b52f5511fe1c0aed",
+    "scripts/research/voice_final.py": "bc7e0a929c5323ffc34a7d3b8ee7bb38314498694d091cda4b0ebc495f8b7ddb"
+  },
+  "python": "3.11.18",
+  "packages": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "soundfile": "0.14.0",
+    "pyworld": "0.3.5",
+    "torch": "2.8.0+cpu",
+    "scikit-learn": "1.9.1",
+    "speechbrain": "1.0.3",
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.6.3",
+    "jiwer": "4.0.0",
+    "joblib": "1.6.0"
+  },
+  "asr": {
+    "model": "base.en",
+    "repository": "Systran/faster-whisper-base.en",
+    "revision": "3d3d5dee26484f91867d81cb899cfcf72b96be6c",
+    "device": "cpu",
+    "compute_type": "int8",
+    "cpu_threads": 2,
+    "num_workers": 1,
+    "language": "en",
+    "beam_size": 1,
+    "temperature": 0.0,
+    "vad_filter": false,
+    "condition_on_previous_text": false
+  },
+  "asr_files": {
+    "config.json": "f3bc3821e9fc76a27bae538e11ae5b677dcdd352b4600429ce7951d398569aeb",
+    "tokenizer.json": "929c5252409436dce1b38a75d1abbcb5e132d170d8e324e4e04ed915fa2d22df",
+    "vocabulary.txt": "ff77588746d3a2595d32ab5b69ffd7b95ce2441ac57533cb66fc3eb575a115cf",
+    "model.bin": "2a166925539a16005f14ff328359f9b9adb9dc4fb631bb3b227526862e93e2ef"
+  },
+  "cache": {
+    "acoustics/model/model.json": "41dd52620d57181db6eaafb006d1f80908e121e7a03b34304cfdbe44f82b789f",
+    "acoustics/model/room_rf.joblib": "732f32f4aa0e71ca0988f3f0d662658ec7cdafe921cf0e65a721099f1ece2148",
+    "acoustics/noise/assets.json": "1ce03c2b54ec7544cd0d432cb508bad104a536efe68f4562dc4abbaa90b6f009",
+    "acoustics/noise/render/forest.wav": "d6f4c943bef3961d66119dca13b2c4d285b4d0132127e0f5dc8724644628ece5",
+    "acoustics/noise/render/traffic.wav": "dd3a8bad083bdb9a376384e488f7ede8c184f781f08ca2eefa9ad46fe4c468da",
+    "voice/spkrec-ecapa-voxceleb/embedding_model.ckpt": "0575cb64845e6b9a10db9bcb74d5ac32b326b8dc90352671d345e2ee3d0126a2",
+    "voice/style/label_order.json": "d621dcb68a698a00948d75469e8558ec03d1f8b8688345d5996a0f85593121d8",
+    "voice/style/preprocessor.npz": "5b0508ee07572697efa01982dfa763e1f01c9eaa91f57f883ecf741630aa2204",
+    "voice/style/style_encoder_lambda0.0.pt": "4c7a096514af02f9438063ab420491086d4baf1de8dc475bb1827471dfa2d008",
+    "voice/style/style_encoder_lambda0.1.pt": "0652d14a398fe3761d46a112f5331166ad2b69402b10261756dffd51a785e66c",
+    "voice/style-recovery-v2-seed42/style_encoder_lambda0.0.pt": "e6f68b27fee21d65b4659f4ee3b6dc9d03aa5aa69c0300c6780092ae0a0f2602",
+    "voice/style-recovery-v2-seed42/style_encoder_lambda0.1.pt": "eed28c33ea1a472cc487c2beb9f7b17ee3b2b9deab9858543565f6167fee6f8c",
+    "voice/style-recovery-v2-seed42/preprocessor.npz": "a6e19557e20e5acad3804ced5712b94b561b1053ec7211f7d9c2e364d7177471",
+    "voice/style-recovery-v2-seed42/label_order.json": "e45bdc4daebb239932aa6ad75b9ba9e2f4d41e248c3f16fa0ed40034803cb6bb",
+    "room-controlled-v2/model/room_rf.joblib": "435e3498bec1cabe88e7e12dba44ccf09c50e62cbfc40c64132fb90cab5447f3",
+    "room-controlled-v2/model/manifest.csv": "886eb10e0cb3c3aa51be5db06236e44b4719941fb365bea7e9eab7e8e6ff2836"
+  },
+  "style": {
+    "checkpoint": "style_encoder_lambda0.0.pt",
+    "sha256": "e6f68b27fee21d65b4659f4ee3b6dc9d03aa5aa69c0300c6780092ae0a0f2602",
+    "lambda": 0.0,
+    "seed": 42,
+    "revision": "recovery-v2",
+    "epoch": 26
+  },
+  "voice": {
+    "probe_sklearn": "1.7.2",
+    "dataset": "5d208e01632cc3e5242106fa2af3273e6dc5239fb8143131979ac74c4aa40657",
+    "export": "492fa806f3c3acf15022939c2cb9961648545a31d9f1cc3a039b06b8f5a15b1e",
+    "files": {
+      "metadata.json": "171bf68c77b4882b6ccaa2fe7dec65470442ba1abec572e7dddc8849911f1888",
+      "manifest.json": "1423606e4049fde392a0646dcfbc1f560033a7cd7cd1db7c778dc699d81384fe",
+      "distributions.json": "007daec487a3a88843037a1e90327ed8e07e0d24bb9e3d618e4c04244b368b2e",
+      "balance.json": "2dcc96b7acb258d8132db4d24e5e803dcaec2368a6de286fbff2393521e38c23",
+      "summary.json": "ca94172c92667fb2b3a3b8b9d890fbaf3f847d44d42e4ff51ae0e30332d88038",
+      "changes.csv": "e70c20880b3c6342d6f3ab241a2704d6dd4be20883e8973db429b0dc90a72f71",
+      "scores.csv": "323af4a9eeb237dab31cea98a1d9e0a9ecc5ec0160f67303fe8023ae0a40139f",
+      "curves.png": "badfddd35531d76764067a1cc12c4e91c3948e334f26750fb952ca04e15d8ba7",
+      "confusion.png": "3581ac7002dfd99b78405c7112994d28b34bd42c03749aa8ecc2178ddd6c53d0",
+      "plot_version.json": "3da2eb22bd904db511281c5f93cf89b8ee64e77eb28c3e304bba8d8a1954a14b",
+      "42/style_encoder_lambda0.0.pt": "e6f68b27fee21d65b4659f4ee3b6dc9d03aa5aa69c0300c6780092ae0a0f2602",
+      "42/style_encoder_lambda0.1.pt": "eed28c33ea1a472cc487c2beb9f7b17ee3b2b9deab9858543565f6167fee6f8c",
+      "42/preprocessor.npz": "a6e19557e20e5acad3804ced5712b94b561b1053ec7211f7d9c2e364d7177471",
+      "42/label_order.json": "e45bdc4daebb239932aa6ad75b9ba9e2f4d41e248c3f16fa0ed40034803cb6bb",
+      "42/splits.json": "9bbf79b1401be9c77b52ade870a06b2e868ee4b4fed55cee73a4315eb2ceda78",
+      "42/style_encoder_lambda0.0_config.json": "664886ce37f5a6437862db838f64961e1f47e0ed8541a8036bc22c99785b7d5f",
+      "42/style_encoder_lambda0.0_metrics.json": "2c3cf774ff5c571c5b905fb159dd76c64ecfc54b28f5f0fa5c2651ad3eb2d62a",
+      "42/style_encoder_lambda0.0_validation.npy": "e3e5c1f1b3c888cb06061d469e007f4dbe1d12ea0715efc6781dafc0d7f86002",
+      "42/style_encoder_lambda0.1_config.json": "bdb2f655cb6698e680ebeca7f9f1025f4dc1058020f72efcc28752427b7fb644",
+      "42/style_encoder_lambda0.1_metrics.json": "3de4ed05f5850803ec3e9ccdf2971fb6924a7808bc09d6e6bacf321854af7d93",
+      "42/style_encoder_lambda0.1_validation.npy": "cfbf58b2a7191674bb246e89ca53b22f94a2d7080db35e3271156df2b633cd15",
+      "123/style_encoder_lambda0.0.pt": "90fcfd0e9119895039c86eaf356e7590336e8f814650e55e21ac70228ecbe9ce",
+      "123/style_encoder_lambda0.1.pt": "b893cdfaf3d973018dc9a63d4115a4f97208fd2bb6c14df99ebae92ed878c811",
+      "123/preprocessor.npz": "a6e19557e20e5acad3804ced5712b94b561b1053ec7211f7d9c2e364d7177471",
+      "123/label_order.json": "e45bdc4daebb239932aa6ad75b9ba9e2f4d41e248c3f16fa0ed40034803cb6bb",
+      "123/splits.json": "9bbf79b1401be9c77b52ade870a06b2e868ee4b4fed55cee73a4315eb2ceda78",
+      "123/style_encoder_lambda0.0_config.json": "c5291c65fc56bf592e0d50217824132d74f14ba10f22ba16cef0bfefe03efe53",
+      "123/style_encoder_lambda0.0_metrics.json": "b355fb07168690949fd77362594aa93f2da8090cd96efbd8d7f31e928f34e9b3",
+      "123/style_encoder_lambda0.0_validation.npy": "59afba40770fa9af109e9498e792e0e0475f6ffe9612e12b3e867182745e8752",
+      "123/style_encoder_lambda0.1_config.json": "586e725f5881af4cb00cf64ead34219ffaac3cd0df6b4cb589ab904488a50350",
+      "123/style_encoder_lambda0.1_metrics.json": "7977ba6e625239e4395fda5cfd6e268dbf5aa4d86d371166ea46204b4db46e92",
+      "123/style_encoder_lambda0.1_validation.npy": "e23f165d1e78f1f940f1417bfb7d8d369be8c1989c9ace3ebf8bd6d4aee236e4",
+      "2026/style_encoder_lambda0.0.pt": "df1178a6286abcdb0d4b991aa7396a2273e5bd2e679874325c0cc390cb86a153",
+      "2026/style_encoder_lambda0.1.pt": "ba7984fcdab5d3dbfae11fa1e060c836fec0fbac9b99340377a26fdc0d02c187",
+      "2026/preprocessor.npz": "a6e19557e20e5acad3804ced5712b94b561b1053ec7211f7d9c2e364d7177471",
+      "2026/label_order.json": "e45bdc4daebb239932aa6ad75b9ba9e2f4d41e248c3f16fa0ed40034803cb6bb",
+      "2026/splits.json": "9bbf79b1401be9c77b52ade870a06b2e868ee4b4fed55cee73a4315eb2ceda78",
+      "2026/style_encoder_lambda0.0_config.json": "b34377e2aae8654dd8de991c57741bfc1589a703dc8a3f56c94e47857aebafd9",
+      "2026/style_encoder_lambda0.0_metrics.json": "9ddd8ad946c17de3b0b77d85733bb8bb72ac095fe7f4114112e4d1a9f12a82c1",
+      "2026/style_encoder_lambda0.0_validation.npy": "081989c289cf21ee1d18df08b587da97313fa78cf5508a10cf284cd149c59805",
+      "2026/style_encoder_lambda0.1_config.json": "cf5f66fad44814bec5f053bea2276c4f3c1a58b8695b16e3545fcc4daed05d58",
+      "2026/style_encoder_lambda0.1_metrics.json": "0765423cb85c3fb7deb45fc1841f2f93c70857dcbfc71960a373ff9314b97aa0",
+      "2026/style_encoder_lambda0.1_validation.npy": "3ddd8c4280447d4d9e035f09059c3254c224c531a9cb2787210bd8b82292f3c8"
+    },
+    "labels": [
+      "neutral",
+      "happy",
+      "sad",
+      "angry"
+    ],
+    "actors": {
+      "train": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16"
+      ],
+      "val": [
+        "17",
+        "18",
+        "19",
+        "20"
+      ],
+      "test": [
+        "21",
+        "22",
+        "23",
+        "24"
+      ]
+    },
+    "preprocessing": "world10-v1 frozen train-only",
+    "native": "gaussian-rms-v2",
+    "transfer": "same native dry and training views, production bedroom for 0.35, cathedral for 1.8, same take seed, no noise, full render cropped to N, no RMS rematch",
+    "probes": "train both native views actors 01-16 only, standardized logistic 2000 iterations and balanced 300 trees depth 4, seed 42, BA. Identical fits for transfer",
+    "metrics": "dry and wet four-class macro-F1, MSE, mean L2, pooled population variance, SD below 1e-5, matched deltas, sample SD, flag wet delta below -0.02"
+  },
+  "room": {
+    "dataset": "76f87d090650617fca0cac8f88b9416e0ebf80350acb97b343a85fa903728ab3",
+    "bundle": "c507ec25aafce6b2a280928250a70fc1c0202492f0a13396e84a2d8a9268797e",
+    "protocol": "d9313aa323d3d47db30cf317b879e3c7d7cb3ac45044983d4bae4f2889e17973",
+    "noise": {
+      "render/traffic": "dd3a8bad083bdb9a376384e488f7ede8c184f781f08ca2eefa9ad46fe4c468da",
+      "render/forest": "d6f4c943bef3961d66119dca13b2c4d285b4d0132127e0f5dc8724644628ece5",
+      "train/traffic": "13ac6f1b40a92da95fc733d3e03fe4fface2f843fc4a52e1206f97d028b4be76",
+      "train/forest": "8f2acddd2a81f6a2d95b6981e3bfe495eaf42b808e4b14f601c7c206020101d3",
+      "val/traffic": "c3769d15cb3e2177570a1e524393e95aee0a84df5639cb5ca0d2d29f63ffc7d3",
+      "val/forest": "9e5149aed7fc47f4cebad7224e82bcb61c64fe7d8255ad67a7da71d86bcf399e",
+      "test/traffic": "87e1f736de9a928c45c104780f874d8e6706257120c71b56952afd1503a4af1f",
+      "test/forest": "633b90a3dc9cbc69ad25cec87100c381886a2dd4f4ab5b395107b28fea36e496"
+    },
+    "speakers": [
+      6295,
+      6313,
+      6319,
+      6345,
+      7850,
+      7976,
+      8297,
+      8842
+    ],
+    "labels": [
+      "dry",
+      "short",
+      "medium",
+      "long"
+    ],
+    "conditions": [
+      [
+        "quiet",
+        null
+      ],
+      [
+        "traffic",
+        5
+      ],
+      [
+        "traffic",
+        10
+      ],
+      [
+        "traffic",
+        15
+      ],
+      [
+        "traffic",
+        20
+      ],
+      [
+        "traffic",
+        30
+      ],
+      [
+        "forest",
+        5
+      ],
+      [
+        "forest",
+        10
+      ],
+      [
+        "forest",
+        15
+      ],
+      [
+        "forest",
+        20
+      ],
+      [
+        "forest",
+        30
+      ]
+    ],
+    "selection": "original manifest five sorted eligible takes per speaker",
+    "primary": "production render with manifest RIR seeds, no noise or pitch, full tails, analyze N",
+    "secondary": "controlled v2 manifest RIR variation and noise-v2/test/source, first N",
+    "metrics": "dataset WER en-nfc-words-v1 summed edits, median dry ECAPA cosine, median absolute 12 log2 F0 ratio, valid counts, accuracy and four-label macro-F1"
+  }
+}
