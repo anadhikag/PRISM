@@ -4,6 +4,9 @@ import numpy as np
 
 import config as c
 import contracts as ct
+from pipeline import Modules
+
+DISCONNECTED = Modules(None, None, None, None, None, None)
 
 
 def transcribe(x: ct.Waveform) -> ct.Transcript:

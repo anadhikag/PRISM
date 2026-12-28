@@ -1,0 +1,111 @@
+{
+  "protocol": 2,
+  "archive": "76f87d090650617fca0cac8f88b9416e0ebf80350acb97b343a85fa903728ab3",
+  "bundle": "c507ec25aafce6b2a280928250a70fc1c0202492f0a13396e84a2d8a9268797e",
+  "original": "732f32f4aa0e71ca0988f3f0d662658ec7cdafe921cf0e65a721099f1ece2148",
+  "manifest": "886eb10e0cb3c3aa51be5db06236e44b4719941fb365bea7e9eab7e8e6ff2836",
+  "noise": {
+    "render/traffic": "dd3a8bad083bdb9a376384e488f7ede8c184f781f08ca2eefa9ad46fe4c468da",
+    "render/forest": "d6f4c943bef3961d66119dca13b2c4d285b4d0132127e0f5dc8724644628ece5",
+    "train/traffic": "13ac6f1b40a92da95fc733d3e03fe4fface2f843fc4a52e1206f97d028b4be76",
+    "train/forest": "8f2acddd2a81f6a2d95b6981e3bfe495eaf42b808e4b14f601c7c206020101d3",
+    "val/traffic": "c3769d15cb3e2177570a1e524393e95aee0a84df5639cb5ca0d2d29f63ffc7d3",
+    "val/forest": "9e5149aed7fc47f4cebad7224e82bcb61c64fe7d8255ad67a7da71d86bcf399e",
+    "test/traffic": "87e1f736de9a928c45c104780f874d8e6706257120c71b56952afd1503a4af1f",
+    "test/forest": "633b90a3dc9cbc69ad25cec87100c381886a2dd4f4ab5b395107b28fea36e496"
+  },
+  "conditions": [
+    [
+      "quiet",
+      null
+    ],
+    [
+      "traffic",
+      5
+    ],
+    [
+      "traffic",
+      10
+    ],
+    [
+      "traffic",
+      15
+    ],
+    [
+      "traffic",
+      20
+    ],
+    [
+      "traffic",
+      30
+    ],
+    [
+      "forest",
+      5
+    ],
+    [
+      "forest",
+      10
+    ],
+    [
+      "forest",
+      15
+    ],
+    [
+      "forest",
+      20
+    ],
+    [
+      "forest",
+      30
+    ]
+  ],
+  "params": {
+    "bootstrap": true,
+    "ccp_alpha": 0.0,
+    "class_weight": "balanced",
+    "criterion": "gini",
+    "max_depth": null,
+    "max_features": "sqrt",
+    "max_leaf_nodes": null,
+    "max_samples": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 5,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 150,
+    "n_jobs": 1,
+    "oob_score": false,
+    "random_state": 42,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "labels": [
+    "dry",
+    "short",
+    "medium",
+    "long"
+  ],
+  "window": 32000,
+  "hop": 16000,
+  "feature_version": 2,
+  "sklearn": "1.9.1",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "python": "3.11.18",
+  "soundfile": "0.14.0",
+  "joblib": "1.6.0",
+  "sources": {
+    "controlled.py": "6301687c5b43ecb7139c2d6f5cc7a85914561c73497f9b57b35bfe7542f055aa",
+    "config.py": "76501ff7f06ac7bd8b79eee28702da8d6186943c112ed7098d0d984451573d98",
+    "features.py": "481a8f54ee59250c86ee3321f36fa2a12abec2bdb05de76082d6259210bc78dc",
+    "model.py": "11766de66b8e28ffdee994c4bb9e6f043a44171c0c7d08968cf53135b077121f",
+    "rir.py": "9e6e772751cf3d0413cda606b0fee49483bd163ba53a9141a4793ad929ca5c53",
+    "mix.py": "8604b0a380bd1884896c3f04202ac3fd703d5ca6fa145fc9f72a3489e82fee77",
+    "train.py": "2d6b4752181cabd57ca30db223d58980dd4dea23099b39670b7fcbc6a0659af7"
+  },
+  "protocol_sha256": "d9313aa323d3d47db30cf317b879e3c7d7cb3ac45044983d4bae4f2889e17973",
+  "train_windows": 2284,
+  "sha256": "435e3498bec1cabe88e7e12dba44ccf09c50e62cbfc40c64132fb90cab5447f3"
+}

@@ -22,6 +22,13 @@ def factor(title, accent, labels):
     )
 
 
+def snr_state(noise):
+    active = noise in ("traffic", "forest")
+    return gr.update(
+        interactive=active, label="SNR · dB" if active else "SNR · inactive (no noise)"
+    )
+
+
 def variant(index):
     room, noise, snr, pitch = callbacks.reset(index)
     letter = "AB"[index]
@@ -44,7 +51,13 @@ def variant(index):
                 interactive=True,
                 min_width=120,
             )
-        s = gr.Slider(*config.SNR_RANGE, value=snr, step=1, label="SNR · dB", interactive=True)
+        s = gr.Slider(
+            *config.SNR_RANGE,
+            value=snr,
+            step=1,
+            label="SNR · inactive (no noise)",
+            interactive=False,
+        )
         p = gr.Slider(
             *config.PITCH_RANGE,
             value=pitch,
@@ -52,26 +65,20 @@ def variant(index):
             label="Pitch · semitones",
             interactive=True,
         )
+        n.change(
+            snr_state, n, s, queue=False, show_progress="hidden", trigger_mode="always_last"
+        )
         controls = [r, n, s, p]
-        button.click(lambda: callbacks.reset(index), outputs=controls, queue=False)
-        return controls
+        return controls, button
 
 
 def player(label):
-    return gr.Audio(label=label, interactive=False, type="filepath", buttons=[], min_width=250)
+    return gr.Audio(
+        label=label, interactive=False, type="filepath", buttons=["download"], min_width=250
+    )
 
 
 def comparison():
-    rows = "".join(
-        f'<tr><th scope="row">{metric}</th><td>—</td><td>—</td></tr>'
-        for metric in (
-            "Transcript differences",
-            "Word error rate",
-            "Speaker cosine similarity",
-            "Pitch drift",
-            "Estimated room",
-        )
-    )
-    gr.HTML(
-        f'<table class="metrics"><thead><tr><th>Measurement</th><th>Variant A</th><th>Variant B</th></tr></thead><tbody>{rows}</tbody></table>'
-    )
+    from prism.ui.evidence import metrics
+
+    gr.HTML(metrics(callbacks.Take()))

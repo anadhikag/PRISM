@@ -1,0 +1,43 @@
+{
+  "models": {
+    "tiny.en": {
+      "reference_words": 146,
+      "hits": 138,
+      "substitutions": 8,
+      "insertions": 1,
+      "deletions": 0,
+      "number_errors": 9,
+      "number_words": 146,
+      "valid": 10,
+      "failed": [],
+      "wer": 0.06164383561643835,
+      "number_wer": 0.06164383561643835,
+      "median_s": 1.315601249999986,
+      "median_rtf": 0.2651085505458207,
+      "estimated_5s": 1.3255427527291035,
+      "init_s": 9.431342200000017,
+      "max_sampled_rss_mib": 126.5546875,
+      "inconsistent": []
+    },
+    "base.en": {
+      "reference_words": 146,
+      "hits": 141,
+      "substitutions": 5,
+      "insertions": 2,
+      "deletions": 0,
+      "number_errors": 7,
+      "number_words": 146,
+      "valid": 10,
+      "failed": [],
+      "wer": 0.04794520547945205,
+      "number_wer": 0.04794520547945205,
+      "median_s": 2.67523534999998,
+      "median_rtf": 0.54051220390961,
+      "estimated_5s": 2.7025610195480496,
+      "init_s": 3.565631899999971,
+      "max_sampled_rss_mib": 163.15234375,
+      "inconsistent": []
+    }
+  },
+  "recommendation": "base.en"
+}
