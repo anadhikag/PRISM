@@ -197,7 +197,8 @@ export default function Guide({
         return () => window.removeEventListener("scroll", track);
     }, []);
     useLayoutEffect(() => {
-        const node = document.getElementById(view.split("/")[1] || "");
+        const chapter = view.split("/")[1];
+        const node = chapter ? document.getElementById(chapter) : null;
         if (node) {
             node.scrollIntoView({
                 behavior: reduced || first.current ? "instant" : "smooth",
