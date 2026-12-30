@@ -207,7 +207,7 @@ try {
             );
             await p.getByText("Deletion · 1").click();
             await wait(1000);
-            await p.locator("select").selectOption("0");
+            await p.locator("#content select").selectOption("0");
             assert.match(
                 await p.locator("#content output").innerText(),
                 /44.44%/,
