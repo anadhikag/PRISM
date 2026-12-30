@@ -15,11 +15,28 @@ def build():
         analytics_enabled=False,
         delete_cache=(600, 3600),
     ) as demo:
-        gr.HTML("""<header id="brand"><svg width="56" height="50" viewBox="0 0 56 50" aria-hidden="true">
-        <path d="M2 44L25 4L48 44Z" fill="none" stroke="#72e8da" stroke-width="3"/>
-        <path d="M12 44L30 13L48 44Z" fill="none" stroke="#88abff" stroke-width="3"/>
-        <path d="M22 44L35 22L48 44Z" fill="none" stroke="#da9bf8" stroke-width="3"/></svg>
-        <div><h1>PRISM</h1><p>Controlled speech editing</p></div><span>Local CPU</span></header>""")
+        gr.HTML("""<header id="brand">
+        <svg id="beam" width="100%" height="56" viewBox="0 0 640 56" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ray-t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5fe3d3" stop-opacity=".6"/><stop offset="1" stop-color="#5fe3d3" stop-opacity="0"/></linearGradient>
+            <linearGradient id="ray-b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fa6ff" stop-opacity=".55"/><stop offset="1" stop-color="#7fa6ff" stop-opacity="0"/></linearGradient>
+            <linearGradient id="ray-v" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c6a2ff" stop-opacity=".55"/><stop offset="1" stop-color="#c6a2ff" stop-opacity="0"/></linearGradient>
+            <linearGradient id="ray-a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3b06a" stop-opacity=".45"/><stop offset="1" stop-color="#f3b06a" stop-opacity="0"/></linearGradient>
+          </defs>
+          <path d="M64 28H640" stroke="#293554" stroke-width="1"/>
+          <path d="M64 28H640" stroke="url(#ray-t)" stroke-width="2" transform="translate(0,-11)"/>
+          <path d="M64 28H640" stroke="url(#ray-b)" stroke-width="2" transform="translate(0,-4)"/>
+          <path d="M64 28H640" stroke="url(#ray-v)" stroke-width="2" transform="translate(0,4)"/>
+          <path d="M64 28H640" stroke="url(#ray-a)" stroke-width="2" transform="translate(0,11)"/>
+        </svg>
+        <div id="brand-row">
+          <svg width="46" height="40" viewBox="0 0 56 50" aria-hidden="true" id="mark">
+          <path d="M2 44L25 4L48 44Z" fill="none" stroke="#5fe3d3" stroke-width="2.5"/>
+          <path d="M12 44L30 13L48 44Z" fill="none" stroke="#7fa6ff" stroke-width="2.5"/>
+          <path d="M22 44L35 22L48 44Z" fill="none" stroke="#c6a2ff" stroke-width="2.5"/></svg>
+          <div><h1>PRISM</h1><p>One take, split into content, speaker, style and room</p></div>
+          <span>Local CPU</span>
+        </div></header>""")
         ui.section("01", "Source audio", "WAV · 1–10 seconds · Use a quiet recording")
         with gr.Row(equal_height=True):
             source = gr.Audio(
@@ -71,8 +88,10 @@ def build():
                 background = gr.HTML(evidence.factors(None)[2])
         factors = [speaker, style, background]
         ui.section("03", "Controlled edits", "Change one factor to isolate its effect")
-        with gr.Row():
-            controls = [ui.variant(0), ui.variant(1)]
+        with gr.Row(equal_height=True):
+            controls = [ui.variant(0)]
+            gr.HTML('<div class="vs" aria-hidden="true">vs</div>', min_width=1)
+            controls.append(ui.variant(1))
         generate = gr.Button("Generate variants", variant="primary")
         feedback = gr.Markdown("", elem_id="feedback")
         ui.section("04", "Comparison", "Both variants start from the same take")

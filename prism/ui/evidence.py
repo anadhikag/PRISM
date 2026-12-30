@@ -140,8 +140,10 @@ def contour(track):
 
 
 def factors(result):
+    from prism.ui.components import glyph
+
     def panel(name, color, body):
-        return f'<div class="factor" style="--tone:{color}"><h3>{name}</h3>{body}</div>'
+        return f'<div class="factor" style="--tone:{color}"><h3>{glyph(name)}{name}</h3>{body}</div>'
 
     def rows(items):
         return (
