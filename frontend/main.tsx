@@ -1,4 +1,7 @@
-import { flushSync } from "react-dom";
+import { lazy, Suspense } from "react";
+import "./secondary.css";
+const Team = lazy(() => import("./Team"));
+const Guide = lazy(() => import("./Guide"));
 import { useLayoutEffect, useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { Optics } from "./Optics";
@@ -59,7 +62,7 @@ function shouldPlay() {
     }
 }
 function route() {
-    return ["#how", "#team"].includes(location.hash) ? location.hash : "";
+    return /^#(how(\/.*)?|team)$/.test(location.hash) ? location.hash : "";
 }
 function App() {
     const [intro, setIntro] = useState(shouldPlay);
@@ -82,30 +85,53 @@ function App() {
         align();
         return () => observer.disconnect();
     }, [intro]);
+    const [phase, setPhase] = useState("");
+    const page = view.split("/")[0];
     useEffect(() => {
+        history.scrollRestoration = "manual";
         function change() {
             setReduced(motion.matches);
             if (motion.matches) setIntro(false);
         }
-        function navigate() {
-            const update = () => {
-                setIntro(false);
-                setView(route());
-                main.current?.focus();
-            };
-            if (motion.matches || !document.startViewTransition) {
-                update();
-                return;
-            }
-            document.startViewTransition(() => flushSync(update));
-        }
         motion.addEventListener("change", change);
+        return () => motion.removeEventListener("change", change);
+    }, []);
+    const current = useRef(page);
+    useEffect(() => {
+        let timer = 0;
+        function navigate() {
+            clearTimeout(timer);
+            const target = route();
+            const swap = () => {
+                current.current = target.split("/")[0];
+                setIntro(false);
+                setView(target);
+                setPhase(motion.matches ? "" : "arriving");
+                window.scrollTo(0, 0);
+                timer = window.setTimeout(
+                    () => {
+                        setPhase("");
+                        main.current?.focus({ preventScroll: true });
+                    },
+                    motion.matches ? 0 : 450,
+                );
+            };
+            if (target.split("/")[0] === current.current) {
+                setPhase("");
+                setView(target);
+            } else if (motion.matches) swap();
+            else {
+                setPhase("leaving");
+                timer = window.setTimeout(swap, 400);
+            }
+        }
         window.addEventListener("hashchange", navigate);
         return () => {
-            motion.removeEventListener("change", change);
+            clearTimeout(timer);
             window.removeEventListener("hashchange", navigate);
         };
     }, []);
+
     useEffect(() => {
         if (!intro) {
             try {
@@ -140,34 +166,23 @@ function App() {
                 </button>
             )}
             <section
-                key={view}
-                className={intro ? "opening" : view ? "info" : "home"}
+                key={page}
+                inert={!!phase}
+                className={
+                    (intro ? "opening" : view ? "info" : "home") + " " + phase
+                }
             >
                 {view ? (
-                    <>
-                        <h1>
-                            {view === "#how" ? "How It Works" : "Meet the Team"}
-                        </h1>
-                        {view === "#how" ? (
-                            <p>
-                                Change the pitch, room or background noise in a
-                                speech clip. Compare the original and edited
-                                recordings to see how the transcript, speaker
-                                similarity and vocal delivery change.
-                            </p>
+                    <Suspense fallback={null}>
+                        {page === "#team" ? (
+                            <Team />
                         ) : (
-                            <ul>
-                                {["Anadhika Goswami", "Joel", "Sandhya"].map(
-                                    (name) => (
-                                        <li key={name}>{name}</li>
-                                    ),
-                                )}
-                            </ul>
+                            <Guide view={view} reduced={reduced} />
                         )}
-                        <a href="#home">← Back</a>
-                    </>
+                    </Suspense>
                 ) : (
                     <>
+                        {" "}
                         <div className="diagram">
                             <Optics intro={intro} reduced={reduced} />
                         </div>
