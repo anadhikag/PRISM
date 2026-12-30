@@ -370,3 +370,48 @@ meter::-webkit-meter-optimum-value {
     transform: none;
   }
 }
+.guide .rail a {
+  flex: none;
+  color: #b6c6df;
+}
+.guide .rail a[aria-current] {
+  color: var(--mint);
+  border-bottom: 2px solid var(--mint);
+}
+.guide .rail {
+  min-width: 0;
+}
+.guide .back {
+  flex: none;
+}
+.guide header {
+  background: #080d15;
+}
+.guide .optic text {
+  font-size: 18px !important;
+}
+.guide a.capture:focus-visible {
+  outline-offset: 3px;
+}
+@media (max-width: 989px) {
+  .guide .optic text {
+    font-size: 20px !important;
+  }
+}
+.guide .jump {
+  display: none;
+}
+@media (max-width: 1080px) {
+  .guide .rail {
+    display: none;
+  }
+  .guide .jump {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    color: var(--mint);
+    background: #080d15;
+    border: none;
+    font-size: 14px;
+  }
+}

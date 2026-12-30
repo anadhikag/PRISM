@@ -25,7 +25,6 @@ main:has(.info) {
   --amber: #f3b06a;
   --line: #28374b;
   --tone: var(--mint);
-  animation: none;
 }
 .info h1 svg {
   width: min(80vw, 55dvh, 570px);
@@ -138,4 +137,13 @@ main:has(.info) {
   .profiles img {
     width: 215px;
   }
+}
+
+.profiles article:nth-child(2) img {
+  scale: 0.94;
+}
+.profiles article:nth-child(3) img {
+  scale: 1.035;
+  position: relative;
+  top: -4px;
 }

@@ -218,6 +218,27 @@ export default function Guide({
                 <a className="back" href="#home">
                     ← Back
                 </a>
+                <select
+                    aria-label="Jump to chapter"
+                    className="jump"
+                    value={chapters[active][0]}
+                    onChange={(event) => {
+                        const id = event.target.value;
+                        if (view === "#how/" + id)
+                            document
+                                .getElementById(id)
+                                ?.scrollIntoView({
+                                    behavior: reduced ? "instant" : "smooth",
+                                });
+                        else location.hash = "how/" + id;
+                    }}
+                >
+                    {chapters.map(([id, name], i) => (
+                        <option key={id} value={id}>
+                            0{i + 1} {name}
+                        </option>
+                    ))}
+                </select>
                 <nav className="rail" aria-label="Chapters">
                     {chapters.map(([id, name], i) => (
                         <a

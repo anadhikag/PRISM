@@ -74,7 +74,7 @@ a {
   font-weight: 600;
   transition: 0.2s;
 }
-nav a:first-child {
+.copy nav a:first-child {
   background: #5fe3d3;
   color: #061815;
   border-color: transparent;
@@ -86,16 +86,6 @@ a:hover {
 :focus-visible {
   outline: 2px solid #5fe3d3;
   outline-offset: 5px;
-}
-.info h1 {
-  font: bold clamp(30px, 5vw, 60px) monospace;
-}
-.info ul {
-  line-height: 2;
-}
-.info,
-.info ul {
-  animation: appear 0.45s both;
 }
 @keyframes appear {
   from {
@@ -149,7 +139,7 @@ a:hover {
   p {
     max-width: 88vw;
   }
-  nav {
+  .copy nav {
     flex-direction: column;
     width: min(82vw, 360px);
     margin: auto;

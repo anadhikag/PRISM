@@ -125,7 +125,7 @@ export function Angle() {
                 </text>
                 <text
                     x={212 + 143 * Math.cos(r)}
-                    y={Math.max(14, 137 - 143 * Math.sin(r))}
+                    y={Math.max(14, 120 - 130 * Math.sin(r))}
                     fill="#7fa6ff"
                 >
                     B
@@ -237,7 +237,7 @@ export function Room() {
                 ))}
             </div>
             <svg
-                viewBox="0 0 420 218"
+                viewBox="0 0 420 249"
                 role="img"
                 aria-label="Direct path in white, dashed wall reflections, decay envelope and relative noise"
             >
@@ -276,10 +276,10 @@ export function Room() {
                     stroke="#7fa6ff"
                     fill="none"
                 />
-                <text x="48" y="216" fill="white">
+                <text x="48" y="244" fill="white">
                     0 s
                 </text>
-                <text x="350" y="216" fill="white">
+                <text x="350" y="244" fill="white">
                     2.4 s
                 </text>
             </svg>
