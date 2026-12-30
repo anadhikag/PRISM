@@ -12,6 +12,7 @@ def main():
         theme=theme(),
         css_paths=[CSS],
         share=False,
+        run_history=False,
         footer_links=[],
         max_file_size="24mb",
         ssr_mode=False,
