@@ -1,0 +1,166 @@
+@import "tailwindcss";
+body {
+  background:
+    radial-gradient(ellipse 36% 41% at 50% 31%, #17284770, transparent),
+    radial-gradient(#93baff12 0.85px, transparent 1px) center/21px 21px,
+    #070a10;
+  color: #eef3fb;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+main {
+  overflow: clip;
+  padding-block: 24px;
+}
+section {
+  width: 100%;
+  min-width: 0;
+}
+.diagram {
+  width: min(91vw, 129dvh, 1380px);
+  margin: auto;
+}
+.diagram svg {
+  width: 100%;
+  overflow: visible;
+}
+.wave,
+.ray {
+  fill: none;
+  stroke-width: 1.55;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ray {
+  stroke-dasharray: 1;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+text {
+  font:
+    600 15px Consolas,
+    monospace;
+  letter-spacing: 1px;
+}
+h1 svg {
+  width: min(55vw, 68dvh, 705px);
+  margin: 2dvh auto 0;
+  filter: drop-shadow(0 4px #374766);
+}
+h2 {
+  margin-top: 3.8dvh;
+  font-size: clamp(22px, 3.3dvh, 36px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+p,
+ul {
+  color: #a8b6cd;
+  font-size: clamp(16px, 2dvh, 20px);
+  line-height: 1.6;
+  max-width: min(92vw, 58ch);
+  margin: 1.2dvh auto 4dvh;
+  text-wrap: balance;
+}
+a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #101827;
+  border: 1px solid #36465f;
+  border-radius: 7px;
+  padding: 0 24px;
+  min-width: 158px;
+  min-height: 50px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+nav a:first-child {
+  background: #5fe3d3;
+  color: #061815;
+  border-color: transparent;
+}
+a:hover {
+  border-color: #5fe3d3;
+  filter: brightness(1.15);
+}
+:focus-visible {
+  outline: 2px solid #5fe3d3;
+  outline-offset: 5px;
+}
+.info h1 {
+  font: bold clamp(30px, 5vw, 60px) monospace;
+}
+.info ul {
+  line-height: 2;
+}
+.info,
+.home:where(:not(:first-child)) {
+  animation: appear 0.45s both;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes build {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+@keyframes settle {
+  from {
+    translate: 0 var(--offset);
+    scale: var(--zoom);
+  }
+}
+.opening .diagram {
+  --offset: calc(var(--center) - 50%);
+  --zoom: 1.1;
+  position: relative;
+  animation: settle 0.7s 3.8s both;
+}
+.opening h1 {
+  --offset: 12dvh;
+  --zoom: 0.78;
+  animation: settle 0.7s 3.8s both;
+}
+.opening rect {
+  animation: build 0.12s both;
+}
+.opening .copy {
+  animation: appear 0.48s 4.5s both;
+}
+@media (max-width: 649px) {
+  .diagram {
+    width: 97vw;
+  }
+  .wave {
+    stroke-width: 2;
+  }
+  h1 svg {
+    width: 80vw;
+    margin-top: 4dvh;
+  }
+  h2 {
+    font-size: clamp(19px, 5.7vw, 26px);
+  }
+  p {
+    max-width: 88vw;
+  }
+  nav {
+    flex-direction: column;
+    width: min(82vw, 360px);
+    margin: auto;
+  }
+  .opening .diagram {
+    --zoom: 1.04;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
