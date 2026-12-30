@@ -15,17 +15,36 @@ def section(number, title, detail):
     )
 
 
+ICONS = {
+    "Content": '<path d="M2 3h10M2 7h7M2 11h9" stroke-linecap="round"/>',
+    "Speaker": '<circle cx="7" cy="7" r="2"/><path d="M7 1.5v2M7 10.5v2M1.5 7h2M10.5 7h2" stroke-linecap="round"/>',
+    "Style": '<path d="M1 7h2l1.3-4 2.4 8L8.5 5l1 2H13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    "Background": '<path d="M2 6.2 7 2l5 4.2V12H2z" fill="none" stroke-linejoin="round"/>',
+}
+
+
+def glyph(title):
+    body = ICONS.get(title)
+    return (
+        f'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" '
+        f'stroke-width="1.3" aria-hidden="true">{body}</svg>'
+        if body
+        else ""
+    )
+
+
 def factor(title, accent, labels):
     fields = "".join(f"<div><dt>{escape(label)}</dt><dd>—</dd></div>" for label in labels)
     return gr.HTML(
-        f'<div class="factor" style="--tone:{accent}"><h3>{title}</h3><dl>{fields}</dl></div>'
+        f'<div class="factor" style="--tone:{accent}"><h3>{glyph(title)}{title}</h3><dl>{fields}</dl></div>'
     )
 
 
 def snr_state(noise):
     active = noise in ("traffic", "forest")
     return gr.update(
-        interactive=active, label="SNR · dB" if active else "SNR · inactive (no noise)"
+        interactive=active,
+        label="Target SNR · dB" if active else "Target SNR · inactive (no noise)",
     )
 
 
@@ -55,7 +74,7 @@ def variant(index):
             *config.SNR_RANGE,
             value=snr,
             step=1,
-            label="SNR · inactive (no noise)",
+            label="Target SNR · inactive (no noise)",
             interactive=False,
         )
         p = gr.Slider(
