@@ -9,6 +9,8 @@ from threading import Lock
 from uuid import uuid4
 
 import gradio as gr
+from gradio.processing_utils import save_bytes_to_cache
+from gradio.utils import get_upload_folder
 
 import config
 from pipeline import Modules, ProcessingWarning, Settings, Variant, analyse, generate
@@ -50,6 +52,13 @@ _guard = Lock()
 CONTENT = Modules()
 
 
+def playback(samples, name):
+    # Use the same content-addressed cache as gr.Audio, with distinct download names.
+    return save_bytes_to_cache(
+        report.wav_bytes(samples), f"prism-{name}.wav", get_upload_folder()
+    )
+
+
 def change_source(path, take):
     with _guard:
         take.replace()
@@ -59,7 +68,7 @@ def change_source(path, take):
         return *select_source(None), ""
     try:
         samples = load_wav(path)
-        preview = (report.wav_bytes(samples), "", PENDING, None, None)
+        preview = (playback(samples, "source"), "", PENDING, None, None)
     except ValueError as exc:
         with _guard:
             if take.run_id != token:
@@ -285,7 +294,9 @@ def finish(take, ticket, modules=CONTENT):
                 continue
             del take.jobs[key]
             audio = take.recording(key)[0]
-            outputs.append(report.wav_bytes(audio) if audio is not None else None)
+            outputs.append(
+                playback(audio, f"variant-{key.lower()}") if audio is not None else None
+            )
         if all(isinstance(o, dict) for o in outputs):
             return (gr.skip(),) * 9
         warnings = [

@@ -151,6 +151,12 @@ body::before {
   .panel, .gradio-container .panel { padding:13px !important; }
   .metrics th, .metrics td { padding:8px; font-size:12px; }
   .metrics { table-layout:fixed; overflow-wrap:anywhere; }
+  .metrics td { white-space:nowrap; padding-inline:2px; font-size:11px; }
+  .metrics thead th { padding-inline:3px; font-size:11px; }
   .metrics th:first-child { width:34%; }
   .vs { display:none; }
 }
+
+#mic-help p { font-size:13px; color:#a6b7cc; line-height:1.45; }
+#source-audio button { white-space:normal; overflow-wrap:anywhere; }
+.gradio-container button.primary:disabled { opacity:.55; box-shadow:none; }

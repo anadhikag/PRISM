@@ -52,7 +52,7 @@ def build():
                 scale=4,
             )
             with gr.Column(min_width=185, elem_id="source-actions"):
-                analyse = gr.Button("Analyse", variant="primary")
+                analyse = gr.Button("Analyse", variant="primary", interactive=False)
                 replace = gr.UploadButton("Replace WAV", file_types=[".wav"])
                 clear = gr.Button("Clear source")
         gr.Markdown(
@@ -98,7 +98,7 @@ def build():
             controls = [ui.variant(0)]
             gr.HTML('<div class="vs" aria-hidden="true">vs</div>', min_width=1)
             controls.append(ui.variant(1))
-        generate = gr.Button("Generate variants", variant="primary")
+        generate = gr.Button("Generate variants", variant="primary", interactive=False)
         feedback = gr.Markdown("", elem_id="feedback")
         ui.section("04", "Comparison", "Both variants start from the same take")
         with gr.Row():
@@ -128,18 +128,28 @@ def build():
             show_progress="hidden",
         )
 
-        def enable():
-            return gr.update(interactive=True)
+        def actions(session):
+            ready = session.source is not None and not session.pending
+            return (
+                gr.update(interactive=ready),
+                gr.update(
+                    interactive=ready and session.analysis is not None and not session.jobs
+                ),
+            )
 
         def start(session, run):
-            return *cb.start_analysis(session, run), gr.update(interactive=False)
+            return (
+                *cb.start_analysis(session, run),
+                gr.update(interactive=False),
+                gr.update(interactive=False),
+            )
 
         def submit(session, run, *values):
             return *cb.begin(session, run, *values), gr.update(interactive=False)
 
         def load(path, session):
             values = cb.load_source(path, session)
-            return *values, *cb.factors(session), "", enable(), enable()
+            return *values, *cb.factors(session), "", *actions(session)
 
         # A repeat upload can resolve to the same Gradio cache URL. Accept it
         # directly instead of relying on a programmatic value change.
@@ -181,15 +191,17 @@ def build():
             lambda session: replace_wav(None, session), take, [source, *source_outputs], **fast
         )
         analysis_id = gr.Textbox(visible=False)
-        analyse.click(start, [take, token], [analysis_id, status, link, analyse], **fast).then(
+        analyse.click(
+            start, [take, token], [analysis_id, status, link, analyse, generate], **fast
+        ).then(
             cb.analyse_take,
             [analysis_id, take, reference],
             [raw, reference, status],
             **heavy,
         ).then(
-            lambda t: (*cb.refresh(t), *cb.factors(t), gr.update(interactive=not t.pending)),
+            lambda t: (*cb.refresh(t), *cb.factors(t), *actions(t)),
             take,
-            [*details, *factors, analyse],
+            [*details, *factors, analyse, generate],
             **fast,
         )
         inputs = [take, token, reference]
@@ -229,6 +241,6 @@ def build():
             [ticket, feedback, a, b, *details, generate],
             **fast,
         ).then(cb.finish, [take, ticket], [a, b, feedback, *details], **heavy).then(
-            lambda t: gr.update(interactive=not t.jobs), take, generate, **fast
+            lambda t: actions(t)[1], take, generate, **fast
         )
     return demo
