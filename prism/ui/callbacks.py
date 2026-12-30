@@ -20,7 +20,7 @@ from prism.ui import evidence
 from prism.voice import emotion_bundle, fetch
 
 DEFAULTS = (Settings(room="bedroom"), Settings(room="cathedral"))
-READY = "Choose a WAV or record a take to start."
+READY = "Upload a WAV or use an available microphone."
 PENDING = "Ready to analyse."
 
 

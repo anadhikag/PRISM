@@ -47,6 +47,7 @@ def build():
                 editable=False,
                 show_label=False,
                 label="Source recording",
+                elem_id="source-audio",
                 buttons=[],
                 scale=4,
             )
@@ -54,6 +55,11 @@ def build():
                 analyse = gr.Button("Analyse", variant="primary")
                 replace = gr.UploadButton("Replace WAV", file_types=[".wav"])
                 clear = gr.Button("Clear source")
+        gr.Markdown(
+            "Mic unavailable? Allow microphone access in your browser and check the input "
+            "device, or upload a WAV.",
+            elem_id="mic-help",
+        )
         status = gr.Textbox(
             value=cb.READY,
             show_label=False,
@@ -187,7 +193,9 @@ def build():
             **fast,
         )
         inputs = [take, token, reference]
-        reference.input(cb.edit, inputs, details, trigger_mode="always_last", **fast)
+        # A single paste can miss Gradio's input event after switching audio modes.
+        # change also sees ASR fills. Identical drafts preserve their provenance.
+        reference.change(cb.edit, inputs, details, trigger_mode="always_last", **fast)
         confirm.click(cb.confirm_reference, inputs, details, **fast)
         export.click(cb.download, inputs, link, **fast)
         fields_all = []
