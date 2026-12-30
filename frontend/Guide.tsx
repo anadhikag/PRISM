@@ -124,7 +124,7 @@ const steps = [
     ],
     [
         "Export the evidence",
-        "Select Prepare evidence ZIP, then Download ZIP. Check the WAV files and report.json for the settings, measurements, reference and hashes. Audio and transcripts may be sensitive. Share only with permission.",
+        "Open Research results and export. Select Prepare evidence ZIP, then Download ZIP. Check the WAV files and report.json for the settings, measurements, reference and hashes. Audio and transcripts may be sensitive. Share only with permission.",
         2225,
         408,
         "Comparison measurements and evidence ZIP controls",
