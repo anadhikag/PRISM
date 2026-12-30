@@ -100,7 +100,8 @@ def build():
                 ui.player(label) for label in ("Source", "Variant A", "Variant B")
             ]
         gr.Markdown(
-            "WER measures word edits between the confirmed reference and recognized speech."
+            "WER compares recognition with a confirmed reference. "
+            "Without confirmation, ASR disagreement compares recognition with source ASR."
         )
         scores = gr.HTML(evidence.comparison(cb.Take()), elem_id="comparison")
         with gr.Accordion("Research results and export", open=False):

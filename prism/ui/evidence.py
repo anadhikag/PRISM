@@ -104,7 +104,7 @@ def comparison(take):
         for key in IDS
         if (messages := report.stage_warnings(take, key))
     )
-    return f'<div class="mode">{heading}</div><div class="scores" aria-live="polite">{cards}</div>{legend}{warning}{missing}{metrics(take)}'
+    return f'<div class="mode">{heading}</div><div class="scores" aria-live="polite">{cards}</div>{legend}<div>{warning}</div>{missing}{metrics(take)}'
 
 
 def link(filename, data):
@@ -166,14 +166,23 @@ def factors(result):
         ]
     )
     if style:
+        if style["emotion"]:
+            details += (
+                "<small>Trained on acted speech. May be unreliable on natural recordings. "
+                "Does not establish how the speaker feels.</small>"
+            )
         details += contour(style["pitch_track"])
     return (
-        panel("Speaker", "#90bfff", f"<p>{speaker}</p>"),
+        panel(
+            "Speaker",
+            "#90bfff",
+            f"<p>{speaker}</p><small>Similarity does not verify identity.</small>",
+        ),
         panel("Style", "#c6a2ff", details),
         panel(
             "Background",
             "#ffbd81",
             rows([("Estimated room", room.title() if room else empty)])
-            + "<small>Scene, SNR and RT60 unavailable</small>",
+            + "<small>Room class learned from simulated rooms. Scene, SNR and RT60 unavailable.</small>",
         ),
     )

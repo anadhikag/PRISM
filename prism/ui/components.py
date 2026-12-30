@@ -43,7 +43,8 @@ def factor(title, accent, labels):
 def snr_state(noise):
     active = noise in ("traffic", "forest")
     return gr.update(
-        interactive=active, label="SNR · dB" if active else "SNR · inactive (no noise)"
+        interactive=active,
+        label="Target SNR · dB" if active else "Target SNR · inactive (no noise)",
     )
 
 
@@ -73,7 +74,7 @@ def variant(index):
             *config.SNR_RANGE,
             value=snr,
             step=1,
-            label="SNR · inactive (no noise)",
+            label="Target SNR · inactive (no noise)",
             interactive=False,
         )
         p = gr.Slider(
