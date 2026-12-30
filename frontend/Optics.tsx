@@ -64,6 +64,7 @@ export function Optics({
             const time = (now - start) / 1000;
             const t = intro ? time : 5;
             const narrow = innerWidth < 650;
+            const tablet = !narrow && innerWidth < 990;
             const end = narrow ? 244 : 515;
             svg.setAttribute(
                 "viewBox",
@@ -89,7 +90,7 @@ export function Optics({
                 const x0 = input ? -end : 0.6 * (108 + y0);
                 const length = input
                     ? end - 64.8
-                    : end - x0 - (narrow ? 0 : 123);
+                    : end - x0 - (narrow ? 0 : tablet ? 180 : 123);
                 const rise = input ? 0 : (i - 1.5) * (narrow ? 69 : 58);
                 const fraction = input
                     ? progress(0.6, 1.6)
@@ -118,13 +119,20 @@ export function Optics({
                 p.setAttribute("d", d);
                 if (!input) {
                     const label = labels[i];
-                    label.setAttribute("x", String(narrow ? end : end - 109));
+                    label.setAttribute(
+                        "x",
+                        String(narrow ? end : end - (tablet ? 166 : 109)),
+                    );
                     label.setAttribute(
                         "y",
-                        String(y0 + rise + (narrow ? -20 : 5)),
+                        String(y0 + rise + (narrow ? (i < 2 ? -20 : 34) : 5)),
                     );
                     label.setAttribute("text-anchor", narrow ? "end" : "start");
-                    label.style.fontSize = narrow ? "19px" : "15px";
+                    label.style.fontSize = narrow
+                        ? "19px"
+                        : tablet
+                          ? "22px"
+                          : "15px";
                     label.style.opacity = String(
                         progress(2.4 + i * 0.09, 2.73 + i * 0.09),
                     );

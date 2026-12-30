@@ -16,7 +16,7 @@ section {
   min-width: 0;
 }
 .diagram {
-  width: min(91vw, 129dvh, 1380px);
+  width: min(91vw, 136dvh, 1380px);
   margin: auto;
 }
 .diagram svg {
@@ -94,7 +94,7 @@ a:hover {
   line-height: 2;
 }
 .info,
-.home:where(:not(:first-child)) {
+.info ul {
   animation: appear 0.45s both;
 }
 @keyframes appear {
@@ -116,13 +116,13 @@ a:hover {
   }
 }
 .opening .diagram {
-  --offset: calc(var(--center) - 50%);
+  --offset: var(--center);
   --zoom: 1.1;
   position: relative;
   animation: settle 0.7s 3.8s both;
 }
 .opening h1 {
-  --offset: 12dvh;
+  --offset: var(--center);
   --zoom: 0.78;
   animation: settle 0.7s 3.8s both;
 }
@@ -134,7 +134,7 @@ a:hover {
 }
 @media (max-width: 649px) {
   .diagram {
-    width: 97vw;
+    width: min(97vw, 58dvh);
   }
   .wave {
     stroke-width: 2;

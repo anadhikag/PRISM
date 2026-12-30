@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { useLayoutEffect, useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { Optics } from "./Optics";
@@ -71,7 +72,10 @@ function App() {
         const align = () =>
             section.style.setProperty(
                 "--center",
-                section.offsetHeight / 2 + "px",
+                (section.offsetHeight -
+                    section.querySelector(".diagram")!.clientHeight) /
+                    2 +
+                    "px",
             );
         const observer = new ResizeObserver(align);
         observer.observe(section);
@@ -84,9 +88,16 @@ function App() {
             if (motion.matches) setIntro(false);
         }
         function navigate() {
-            setIntro(false);
-            setView(route());
-            main.current?.focus();
+            const update = () => {
+                setIntro(false);
+                setView(route());
+                main.current?.focus();
+            };
+            if (motion.matches || !document.startViewTransition) {
+                update();
+                return;
+            }
+            document.startViewTransition(() => flushSync(update));
         }
         motion.addEventListener("change", change);
         window.addEventListener("hashchange", navigate);
