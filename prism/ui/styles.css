@@ -158,5 +158,5 @@ body::before {
 }
 
 #mic-help p { font-size:13px; color:#a6b7cc; line-height:1.45; }
-#source-audio button { white-space:normal; overflow-wrap:anywhere; }
+#source-audio select:disabled { width:12rem; max-width:100%; }
 .gradio-container button.primary:disabled { opacity:.55; box-shadow:none; }
