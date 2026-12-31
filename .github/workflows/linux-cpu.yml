@@ -37,7 +37,7 @@ jobs:
             python -m pip list --format=freeze'
       - name: Fetch only hash-pinned public models in disposable storage
         run: |
-          mkdir "$RUNNER_TEMP/public"
+          mkdir "$RUNNER_TEMP/public" .cache
           docker run --rm -v "$PWD:/src:ro" -w /src -v "$RUNNER_TEMP/public:/src/.cache" \
             -v "$RUNNER_TEMP/check:/check:ro" "$IMAGE" sh -ec '
             /check/env/bin/python -B -m prism.content.fetch --model base.en

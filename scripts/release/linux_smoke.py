@@ -1,6 +1,7 @@
 """Offline CPU import and numerical checks. Public weights are opt-in."""
 
 import argparse
+import io
 import os
 import platform
 import sys
@@ -41,6 +42,11 @@ def main():
     )
     assert "int8" in ctranslate2.get_supported_compute_types("cpu")
     x = (0.1 * np.sin(2 * np.pi * 180 * np.arange(32000) / 16000)).astype(np.float32)
+    wav = io.BytesIO()
+    soundfile.write(wav, x, 16000, format="WAV")
+    wav.seek(0)
+    x, rate = soundfile.read(wav, dtype="float32")
+    assert rate == 16000
     y = voice.modify(x, semitones=2)
     assert y.shape == x.shape and np.isfinite(y).all()
     assert abs(voice.style(y)["f0_hz"] - 180 * 2 ** (2 / 12)) < 4
