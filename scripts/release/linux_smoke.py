@@ -11,7 +11,13 @@ from importlib import metadata
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--public-models", action="store_true")
+    parser.add_argument("--full-assets", action="store_true")
     args = parser.parse_args()
+    if args.full_assets:
+        from scripts.release.stage_runtime import ROOT, pins, verify
+
+        verify(ROOT / ".cache", pins()[0])
+        assert os.getenv("PRISM_STYLE", "recovery-v2") == "recovery-v2"
     os.environ["GRADIO_ANALYTICS_ENABLED"] = "False"
     import av
     import ctranslate2
@@ -51,13 +57,21 @@ def main():
     assert y.shape == x.shape and np.isfinite(y).all()
     assert abs(voice.style(y)["f0_hz"] - 180 * 2 ** (2 / 12)) < 4
     assert callable(app.main) and layout.build() is not None
-    if args.public_models:
+    if args.public_models or args.full_assets:
         from prism.content import api as content
 
         assert content.metadata()["model"] == "base.en"
         assert isinstance(content.transcribe(x)["text"], str)
         assert voice.speaker(x)["vector"].shape == (192,)
         print("Pinned public models loaded and executed on a synthetic tone")
+    if args.full_assets:
+        import pipeline
+
+        for room, noise in (("bedroom", "traffic"), ("cathedral", "forest")):
+            result = pipeline.generate(x, pipeline.Settings(room=room, noise=noise))
+            assert result.measured and not result.warnings and not result.measured.warnings
+            assert result.measured.style["emotion"] and result.measured.estimate["room"]
+        print("Verified recovery-v2, room classifier and both noise renders")
     print("CPU smoke passed")
 
 
