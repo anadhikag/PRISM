@@ -1,0 +1,18 @@
+# Linux x86_64, CPython 3.11. Supply the local WORLD wheel via --find-links.
+--index-url https://pypi.org/simple
+--only-binary :all:
+-c constraints-linux-cpu.txt
+-r requirements.txt
+jiwer==4.0.0
+rapidfuzz==4.0.1
+faster-whisper==1.2.1
+ctranslate2==4.6.3
+scikit-learn==1.9.1
+joblib==1.6.0
+speechbrain==1.0.3
+pyworld==0.3.5
+setuptools==80.9.0
+torch @ https://download.pytorch.org/whl/cpu/torch-2.8.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl#sha256=cb06175284673a581dd91fb1965662ae4ecaba6e5c357aa0ea7bb8b84b6b7eeb
+torchaudio @ https://download.pytorch.org/whl/cpu/torchaudio-2.8.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl#sha256=e54bd7fc9472019308097d99102df9acee22aa2451ae808d27840bc874320292
+# SpeechBrain imports requests during ECAPA initialization.
+requests==2.32.5

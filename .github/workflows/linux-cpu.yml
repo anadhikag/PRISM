@@ -1,0 +1,56 @@
+name: Linux CPU compatibility
+on:
+  pull_request:
+    paths:
+      - 'requirements*.txt'
+      - 'constraints-linux-cpu.txt'
+      - 'scripts/release/*linux*'
+      - '.github/workflows/linux-cpu.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      IMAGE: python:3.11-slim-bookworm@sha256:239247b4474bd06f64928957080b8b3f0e6b889288c1d1c9cbe77ad489628254
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build WORLD in a disposable compiler environment
+        run: |
+          docker pull "$IMAGE"
+          mkdir -p "$RUNNER_TEMP/check"
+          docker run --rm -v "$PWD:/src:ro" -w /src -v "$RUNNER_TEMP/check:/check" "$IMAGE" sh -ec '
+            apt-get update -qq
+            apt-get install -y --no-install-recommends g++
+            sh scripts/release/build_linux_world.sh /check/wheels'
+      - name: Install pinned wheels in a fresh runtime
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src -v "$RUNNER_TEMP/check:/check" "$IMAGE" sh -ec '
+            python -m venv /check/env
+            . /check/env/bin/activate
+            python -m pip install --no-cache-dir --find-links /check/wheels -r requirements-linux-cpu.txt
+            python -m pip check
+            python -m pip list --format=freeze'
+      - name: Fetch only hash-pinned public models in disposable storage
+        run: |
+          mkdir "$RUNNER_TEMP/public" .cache
+          docker run --rm -v "$PWD:/src:ro" -w /src -v "$RUNNER_TEMP/public:/src/.cache" \
+            -v "$RUNNER_TEMP/check:/check:ro" "$IMAGE" sh -ec '
+            /check/env/bin/python -B -m prism.content.fetch --model base.en
+            /check/env/bin/python -B -m prism.voice.fetch'
+      - name: Check CPU stack offline as an unprivileged user
+        run: |
+          docker run --rm --network none -v "$RUNNER_TEMP/public:/src/.cache:ro" --user 10001:10001 -e HOME=/tmp \
+            -e OMP_NUM_THREADS=2 -e MKL_NUM_THREADS=2 -e OPENBLAS_NUM_THREADS=1 \
+            -v "$PWD:/src:ro" -w /src -v "$RUNNER_TEMP/check:/check:ro" "$IMAGE" \
+            /check/env/bin/python -B -m scripts.release.linux_smoke --public-models
+      - name: Run development preflight after the runtime-only smoke
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src -v "$RUNNER_TEMP/check:/check" "$IMAGE" sh -ec '
+            . /check/env/bin/activate
+            python -m pip install --no-cache-dir -r requirements-dev.txt
+            python scripts/preflight.py'
