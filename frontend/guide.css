@@ -1,0 +1,417 @@
+.info [data-f="0"] {
+  --tone: var(--mint);
+}
+.info [data-f="1"] {
+  --tone: var(--blue);
+}
+.info [data-f="2"] {
+  --tone: var(--violet);
+}
+.info [data-f="3"] {
+  --tone: var(--amber);
+}
+.guide {
+  text-align: left;
+  line-height: 1.65;
+  color: #c2cee1;
+  font-size: 18px;
+}
+.guide header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #070a10f7;
+  display: flex;
+  align-items: center;
+  gap: 3vw;
+  padding: 6px 3vw;
+  border-bottom: 1px solid var(--line);
+}
+.rail {
+  display: flex;
+  position: relative;
+  overflow: auto;
+  gap: 1.6vw;
+  white-space: nowrap;
+  scrollbar-width: thin;
+  scrollbar-color: #394762 transparent;
+}
+.rail a {
+  color: #adbed6;
+  font: 14px monospace;
+  border-bottom: 2px solid transparent;
+}
+.rail [aria-current] {
+  color: var(--mint);
+  border-color: currentColor;
+}
+.guide :is(a, button):focus-visible {
+  outline-offset: -2px;
+}
+.guide [id] {
+  scroll-margin-top: 88px;
+  outline: none;
+}
+.reading {
+  width: min(90%, 820px);
+  margin: auto;
+  padding: clamp(45px, 7vh, 95px) 0 20vh;
+}
+.reading h1 svg {
+  margin: 0 0 50px;
+  width: min(88vw, 510px);
+}
+.guide h2,
+.guide h3,
+.guide h4 {
+  line-height: 1.24;
+  font-weight: 650;
+  color: white;
+  text-wrap: balance;
+}
+.guide h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65em;
+  font-size: clamp(27px, 4vw, 42px);
+  padding-top: 28px;
+  border-top: 1px solid #344760;
+  margin: 0 0 28px;
+}
+.guide h2 span {
+  font: 0.58em monospace;
+  color: var(--mint);
+}
+.guide section + section {
+  margin-top: 96px;
+}
+.guide h3 {
+  font-size: clamp(24px, 3.2vw, 32px);
+  margin: 40px 0 14px;
+}
+.guide h4 {
+  font-size: 22px;
+  margin: 28px 0 12px;
+}
+.guide :is([data-f] h3, h3[data-f], [data-f] h4, .scenario span, dt) {
+  color: var(--tone);
+}
+.guide p {
+  font-size: inherit;
+  line-height: inherit;
+  margin: 12px 0;
+  max-width: none;
+  text-wrap: pretty;
+  color: inherit;
+}
+.guide a:not(.back, .rail a) {
+  display: inline;
+  font-size: inherit;
+  overflow-wrap: anywhere;
+}
+.guide sup a {
+  padding: 3px;
+  color: #92cbff;
+}
+.optic {
+  margin: 32px 0 18px;
+}
+.optic svg {
+  width: 100%;
+}
+.choices,
+.tokens,
+.scenario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.guide button,
+.guide select {
+  border: 1px solid #36465c;
+  padding: 6px 14px;
+  border-radius: 5px;
+  font: 15px monospace;
+  min-height: 44px;
+}
+.guide select {
+  background: #101827;
+  max-width: 100%;
+}
+.guide button[aria-pressed="true"] {
+  background: var(--tone);
+  color: #07101a;
+  border-color: transparent;
+}
+.factors button {
+  flex: 1;
+}
+.guide figure,
+.guide blockquote {
+  margin: 25px 0;
+  padding: clamp(14px, 3vw, 32px);
+  border: 1px solid var(--line);
+  background: #0c1420;
+  border-radius: 8px;
+}
+.guide figure {
+  color: var(--tone);
+  font-size: 16px;
+}
+.guide figcaption {
+  font: 600 16px/1.5 monospace;
+  margin-bottom: 18px;
+}
+.guide figure svg {
+  max-width: 560px;
+  margin: 12px auto;
+  width: 100%;
+  overflow: visible;
+}
+.guide text {
+  font: 14px monospace;
+  letter-spacing: 0;
+}
+.guide figure p,
+.guide label {
+  color: #c1cde0;
+}
+.guide label,
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.guide input,
+.guide meter {
+  flex: 1;
+  min-width: 100px;
+  accent-color: var(--tone);
+  height: 42px;
+}
+.guide meter {
+  min-width: 44px;
+}
+meter::-webkit-meter-optimum-value {
+  background: var(--tone);
+}
+.guide :is(code, output, .flow) {
+  display: block;
+  font: 16px/1.7 monospace;
+  color: var(--tone);
+  margin: 20px 0 10px;
+  overflow-wrap: anywhere;
+}
+.guide code,
+.flow {
+  padding-left: 16px;
+  border-left: 2px solid;
+}
+.guide details,
+.guide li,
+.guide dl div,
+.scenario {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
+.guide summary {
+  color: var(--tone);
+  cursor: pointer;
+  font-weight: 600;
+  padding: 6px 0;
+}
+.tokens {
+  margin: 20px 0;
+  gap: 4px;
+}
+.tokens span {
+  background: #141e2f;
+  color: #cfdaeb;
+  padding: 6px;
+  text-align: center;
+  font: 15px/1.65 monospace;
+  flex: 1;
+}
+.tokens small {
+  display: block;
+}
+.tokens [data-type="1"] {
+  color: var(--amber);
+}
+.tokens [data-type="2"] {
+  color: var(--violet);
+}
+.tokens [data-type="3"] {
+  color: var(--blue);
+}
+.tokens .lit {
+  outline: 2px solid;
+}
+.pipeline {
+  text-align: center;
+}
+.pipeline > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 20px 0;
+  gap: 12px;
+}
+.pipeline > div > div {
+  border-block: 1px solid var(--tone);
+  color: var(--tone);
+  padding: 14px 0;
+}
+.guide table {
+  width: 100%;
+  text-align: right;
+  font: 16px/1.6 monospace;
+}
+.guide :is(td, th) {
+  padding: 12px 3px;
+  border-bottom: 1px solid var(--line);
+}
+.guide tr th:first-child {
+  text-align: left;
+}
+.guide tr > :nth-child(3) {
+  color: var(--mint);
+}
+.guide tr > :nth-child(4) {
+  color: var(--violet);
+}
+.guide blockquote {
+  font-size: 25px;
+  color: white;
+  border-left: 3px solid var(--mint);
+}
+.scenario strong {
+  width: 100%;
+}
+.scenario span {
+  flex: 1;
+  font: 16px/1.5 monospace;
+}
+.scenario p {
+  width: 100%;
+  margin: 0;
+}
+.guide dl div {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 10px;
+}
+.guide .capture {
+  display: block !important;
+  position: relative;
+  overflow: hidden;
+  margin: 18px auto 36px;
+}
+.capture img {
+  position: absolute;
+  max-width: none;
+  width: 127.9%;
+  left: -13.95%;
+}
+.guide a.lab {
+  display: inline-flex !important;
+  background: var(--mint);
+  color: #061815;
+  padding: 14px 24px;
+}
+.guide li p {
+  margin: 3px 0;
+  font-size: 16px;
+}
+@media (max-width: 700px) {
+  .guide {
+    font-size: 16px;
+  }
+  .rail {
+    gap: 22px;
+  }
+  .guide dl div {
+    display: block;
+  }
+  .guide table {
+    font:
+      13px/1.4 "Segoe UI",
+      sans-serif;
+    table-layout: fixed;
+  }
+  .guide td,
+  .guide th {
+    overflow-wrap: anywhere;
+  }
+  .guide figure {
+    margin-inline: -6px;
+  }
+  .guide button,
+  .guide select,
+  .bar {
+    font-size: 14px;
+  }
+  .factors button {
+    flex-basis: 42%;
+  }
+  .guide [type="range"] {
+    width: 100%;
+    flex-basis: 100%;
+  }
+  .guide header {
+    gap: 16px;
+  }
+  .guide figure text {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profiles article:is(:hover, :focus-within) img {
+    transform: none;
+  }
+}
+.guide .rail a {
+  flex: none;
+  color: #b6c6df;
+}
+.guide .rail a[aria-current] {
+  color: var(--mint);
+  border-bottom: 2px solid var(--mint);
+}
+.guide .rail {
+  min-width: 0;
+}
+.guide .back {
+  flex: none;
+}
+.guide header {
+  background: #080d15;
+}
+.guide .optic text {
+  font-size: 18px !important;
+}
+.guide a.capture:focus-visible {
+  outline-offset: 3px;
+}
+@media (max-width: 989px) {
+  .guide .optic text {
+    font-size: 20px !important;
+  }
+}
+.guide .jump {
+  display: none;
+}
+@media (max-width: 1080px) {
+  .guide .rail {
+    display: none;
+  }
+  .guide .jump {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    color: var(--mint);
+    background: #080d15;
+    border: none;
+    font-size: 14px;
+  }
+}
